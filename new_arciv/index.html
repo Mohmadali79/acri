@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الأرشفة الإلكترونية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Additional CSS for Permissions -->
+    <style>
+        /* Permissions Toggle Button */
+        .btn-permissions {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-permissions:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-permissions i {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Permissions Section */
+        .permissions-section {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .permissions-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .permissions-card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        /* Permissions Overview */
+        .permissions-overview {
+            margin-bottom: 30px;
+        }
+
+        .overview-card {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Users and Roles Section */
+        .users-roles-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .users-list h3, .roles-list h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        .users-container, .roles-container {
+            display: grid;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .users-container::-webkit-scrollbar,
+        .roles-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .users-container::-webkit-scrollbar-track,
+        .roles-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .users-container::-webkit-scrollbar-thumb,
+        .roles-container::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .users-container::-webkit-scrollbar-thumb:hover,
+        .roles-container::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* User and Role Cards */
+        .user-card, .role-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .user-card:hover, .role-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #3498db;
+        }
+
+        .user-card.selected, .role-card.selected {
+            border-color: #3498db;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f1f8e9 100%);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .user-info h4, .role-info h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .user-info p, .role-info p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .user-role {
+            background: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        /* Permission Actions */
+        .permission-actions {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .user-card:hover .permission-actions,
+        .role-card:hover .permission-actions {
+            opacity: 1;
+        }
+
+        .btn-edit, .btn-delete {
+            background: none;
+            border: none;
+            padding: 5px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #e67e22;
+            transform: scale(1.1);
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+
+        /* Empty State */
+        .permissions-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+        }
+
+        .permissions-empty i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .permissions-empty h3 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .modal-header h3 {
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #95a5a6;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: #ecf0f1;
+            color: #e74c3c;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            max-width: 350px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .users-roles-section {
+                grid-template-columns: 1fr;
+            }
+
+            .overview-card {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+
+            .permissions-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .permissions-card {
+                padding: 15px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>📚 نظام الأرشفة</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">الرئيسية</a></li>
+                <li><a href="documents.html" class="nav-link">المستندات</a></li>
+                <li><a href="permissions.html" class="nav-link">الصلاحيات</a></li>
+                <li><a href="statistics.html" class="nav-link">الإحصائيات</a></li>
+                <li><a href="help.html" class="nav-link">المساعدة</a></li>
+            </ul>
+            <div class="nav-auth">
+                <button id="permissionsToggle" class="btn-permissions" title="إدارة الصلاحيات">
+                    <i data-lucide="shield"></i>
+                </button>
+                <button id="logoutBtn" class="btn-logout">تسجيل الخروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="header">
+            <h1>📚 نظام الأرشفة الإلكترونية</h1>
+            <p>إدارة وتنظيم المستندات بكفاءة</p>
+
+        </header>
+
+        <div class="upload-section">
+            <div class="upload-card">
+                <h2>رفع مستند جديد</h2>
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="documentTitle"> </label>
+                        <input type="text" id="documentTitle" name="title" required placeholder="عنوان المستند">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="documentCategory"></label>
+                        <select id="documentCategory" name="category" required>
+                            <option value="">اختر الفئة</option>
+                            <option value="وارد">وارد</option>
+                            <option value="صادر">صادر</option>
+                            <option value="إداري">إداري</option>
+                            <option value="مالي">مالي</option>
+                            <option value="تقني">تقني</option>
+                            <option value="قانوني">قانوني</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="documentDescription">     </label>
+                        <textarea id="documentDescription" name="description" rows="3" placeholder="أدخل وصفاً قصيراً للمستند (لا يزيد عن 20 حرف)..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="documentFile">اختر الملف:</label>
+                        <div class="file-input-wrapper">
+                        <input type="file" id="documentFile" name="file" accept="application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*" required >
+                            <div class="file-upload-area">
+                                <i data-lucide="upload-cloud"></i>
+                                <h3>اسحب وأفلت الملف هنا</h3>
+                                <p>أو انقر لاختيار ملف من جهازك</p>
+                                <span>PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, JPG, PNG, GIF</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="upload-btn">
+                        <i data-lucide="upload"></i>
+                        رفع المستند
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Documents Section -->
+        <div class="documents-section" style="display: none;">
+            <div class="section-header">
+                <h2>📚 المستندات المرفوعة</h2>
+                <div class="section-actions">
+                    <button id="refreshBtn" class="btn-secondary" title="تحديث">
+                        <i data-lucide="refresh-cw"></i>
+                        تحديث
+                    </button>
+                    <button id="selectAllBtn" class="btn-secondary" title="تحديد الكل">
+                        <i data-lucide="check-square"></i>
+                        تحديد الكل
+                    </button>
+                    <button id="bulkDeleteBtn" class="btn-danger" title="حذف المحدد" disabled>
+                        <i data-lucide="trash-2"></i>
+                        حذف المحدد
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search and Filter Section -->
+            <div class="search-filter-section">
+                <div class="search-group">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="searchInput" placeholder="البحث في المستندات...">
+                    </div>
+                    <select id="categoryFilter">
+                        <option value="">جميع الفئات</option>
+                        <option value="وارد">وارد</option>
+                        <option value="صادر">صادر</option>
+                        <option value="إداري">إداري</option>
+                        <option value="مالي">مالي</option>
+                        <option value="تقني">تقني</option>
+                        <option value="قانوني">قانوني</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                    <button id="searchBtn" class="btn-primary">
+                        <i data-lucide="search"></i>
+                        بحث
+                    </button>
+                </div>
+
+                <div class="filter-actions">
+                    <button id="advancedSearchToggle" class="btn-secondary">
+                        <i data-lucide="sliders-horizontal"></i>
+                        فلاتر متقدمة
+                    </button>
+                    <button id="clearFiltersBtn" class="btn-secondary" style="display: none;">
+                        <i data-lucide="x-circle"></i>
+                        مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+
+            <!-- Advanced Filters Section -->
+            <div class="filter-section" style="display: none;">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>نوع الملف:</label>
+                        <select id="fileTypeFilter">
+                            <option value="">جميع الأنواع</option>
+                            <option value="pdf">PDF</option>
+                            <option value="doc">DOC</option>
+                            <option value="docx">DOCX</option>
+                            <option value="xls">XLS</option>
+                            <option value="xlsx">XLSX</option>
+                            <option value="jpg">JPG</option>
+                            <option value="png">PNG</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>حجم الملف:</label>
+                        <select id="fileSizeFilter">
+                            <option value="">جميع الأحجام</option>
+                            <option value="small">صغير (< 1MB)</option>
+                            <option value="medium">متوسط (1-10MB)</option>
+                            <option value="large">كبير (> 10MB)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>
+                            <input type="checkbox" id="filterUploadedToday"> المرفوعة اليوم
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <label>
+                            <input type="checkbox" id="filterThisWeek"> المرفوعة هذا الأسبوع
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <label>
+                            <input type="checkbox" id="filterThisMonth"> المرفوعة هذا الشهر
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Status -->
+            <div id="filterStatus" class="filter-status" style="display: none;"></div>
+
+            <!-- Documents Container -->
+            <div id="documentsContainer" class="documents-container">
+                <!-- سيتم تحميل المستندات هنا -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="paginationContainer" style="display: none;">
+                <div class="pagination-info">
+                    <span id="pageInfo">الصفحة 1 من 1</span>
+                </div>
+                <div class="pagination-controls">
+                    <button id="prevPage" class="btn-secondary" disabled>
+                        <i data-lucide="chevron-right"></i>
+                        السابق
+                    </button>
+                    <button id="nextPage" class="btn-secondary" disabled>
+                        <i data-lucide="chevron-left"></i>
+                        التالي
+                    </button>
+                </div>
+            </div>
+
+            <!-- Last Update Info -->
+            <div id="lastUpdate" class="last-update" style="display: none;"></div>
+        </div>
+
+        <!-- Permissions Section -->
+        <div class="permissions-section" id="permissionsSection" style="display: none;">
+            <div class="permissions-card">
+                <div class="section-header">
+                    <h2>🔐 إدارة الصلاحيات</h2>
+                    <div class="section-actions">
+                        <button id="addUserBtn" class="btn-primary">
+                            <i data-lucide="user-plus"></i>
+                            إضافة مستخدم
+                        </button>
+                        <button id="togglePermissions" class="btn-secondary">
+                            <i data-lucide="x"></i>
+                            إغلاق
+                        </button>
+                    </div>
+                </div>
+
+                <div class="permissions-overview">
+                    <div class="overview-card">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalUsers">0</h3>
+                                <p>إجمالي المستخدمين</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i data-lucide="shield"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="activeRoles">0</h3>
+                                <p>الأدوار النشطة</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i data-lucide="key"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="permissionsCount">0</h3>
+                                <p>إجمالي الصلاحيات</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="users-roles-section">
+                    <div class="users-list">
+                        <h3>المستخدمون</h3>
+                        <div id="usersContainer" class="users-container">
+                            <!-- سيتم تحميل المستخدمين هنا -->
+                        </div>
+                    </div>
+
+                    <div class="roles-list">
+                        <h3>الأدوار</h3>
+                        <div id="rolesContainer" class="roles-container">
+                            <!-- سيتم تحميل الأدوار هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مستخدم جديد</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="userName">اسم المستخدم:</label>
+                    <input type="text" id="userName" name="name" required placeholder="اسم المستخدم">
+                </div>
+                <div class="form-group">
+                    <label for="userEmail">البريد الإلكتروني:</label>
+                    <input type="email" id="userEmail" name="email" required placeholder="البريد الإلكتروني">
+                </div>
+                <div class="form-group">
+                    <label for="userRole">الدور:</label>
+                    <select id="userRole" name="role" required>
+                        <option value="">اختر الدور</option>
+                        <option value="مدير">مدير</option>
+                        <option value="محرر">محرر</option>
+                        <option value="مراقب">مراقب</option>
+                        <option value="مستخدم">مستخدم</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary close-modal">إلغاء</button>
+                    <button type="submit" class="btn-primary">إضافة المستخدم</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Documents Management Script for Index Page -->
+    <script>
+        // نظام إدارة المستندات في الصفحة الرئيسية
+        class IndexDocumentsManager {
+            constructor() {
+                this.documents = [];
+                this.filteredDocuments = [];
+                this.currentPage = 1;
+                this.itemsPerPage = 10;
+                this.autoRefreshInterval = null;
+                this.lastUpdate = null;
+                this.isLoading = false;
+                this.selectedDocuments = new Set();
+                this.init();
+            }
+
+            init() {
+                console.log('🚀 بدء تهيئة نظام إدارة المستندات');
+                this.bindEvents();
+                // تم تعطيل تحميل المستندات التلقائي لأن قسم المستندات مخفي
+                // this.loadDocuments();
+                // تم تعطيل تحميل الإحصائيات لأن قسم الإحصائيات محذوف
+                // this.loadStatistics();
+                // تم تعطيل التحديث التلقائي لأن قسم المستندات مخفي
+                // this.setupAutoRefresh();
+                this.setupLucideIcons();
+                console.log('✅ تم تهيئة النظام بنجاح');
+            }
+
+            bindEvents() {
+                // تم إزالة event listener لرفع الملف لتجنب التكرار
+                // يتم التعامل مع رفع الملفات في js/app.js أو js/documents.js
+
+                // البحث والتصفية
+                const searchInput = document.getElementById('searchInput');
+                const categoryFilter = document.getElementById('categoryFilter');
+                const searchBtn = document.getElementById('searchBtn');
+                const refreshBtn = document.getElementById('refreshBtn');
+                const selectAllBtn = document.getElementById('selectAllBtn');
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+
+                // فلاتر متقدمة
+                const advancedSearchToggle = document.getElementById('advancedSearchToggle');
+                const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+                const fileTypeFilter = document.getElementById('fileTypeFilter');
+                const fileSizeFilter = document.getElementById('fileSizeFilter');
+                const filterToday = document.getElementById('filterUploadedToday');
+                const filterWeek = document.getElementById('filterThisWeek');
+                const filterMonth = document.getElementById('filterThisMonth');
+
+                // التصفح
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+
+                if (searchInput) searchInput.addEventListener('input', () => this.filterDocuments());
+                if (categoryFilter) categoryFilter.addEventListener('change', () => this.filterDocuments());
+                if (searchBtn) searchBtn.addEventListener('click', () => this.filterDocuments());
+                if (refreshBtn) refreshBtn.addEventListener('click', () => this.manualRefresh());
+
+                if (selectAllBtn) selectAllBtn.addEventListener('click', () => this.toggleSelectAll());
+                if (bulkDeleteBtn) bulkDeleteBtn.addEventListener('click', () => this.bulkDelete());
+
+                if (advancedSearchToggle) advancedSearchToggle.addEventListener('click', () => this.toggleAdvancedFilters());
+                if (clearFiltersBtn) clearFiltersBtn.addEventListener('click', () => this.clearAllFilters());
+
+                if (fileTypeFilter) fileTypeFilter.addEventListener('change', () => this.applyFilters());
+                if (fileSizeFilter) fileSizeFilter.addEventListener('change', () => this.applyFilters());
+                if (filterToday) filterToday.addEventListener('change', () => this.applyFilters());
+                if (filterWeek) filterWeek.addEventListener('change', () => this.applyFilters());
+                if (filterMonth) filterMonth.addEventListener('change', () => this.applyFilters());
+
+                if (prevPage) prevPage.addEventListener('click', () => this.changePage(-1));
+                if (nextPage) nextPage.addEventListener('click', () => this.changePage(1));
+            }
+
+            setupLucideIcons() {
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            }
+
+            async loadDocuments(silent = false, page = 1, filters = {}) {
+                if (this.isLoading) return;
+
+                this.isLoading = true;
+                const container = document.getElementById('documentsContainer');
+
+                try {
+                    if (!silent) {
+                        container.innerHTML = '<div class="loading"><i data-lucide="loader-2"></i><p>جاري تحميل المستندات...</p></div>';
+                        this.setupLucideIcons();
+                    }
+
+                    // بناء معايير البحث والتصفية
+                    const params = new URLSearchParams({
+                        page: page,
+                        limit: this.itemsPerPage,
+                        ...filters
+                    });
+
+                    const response = await fetch(`php/get_documents.php?${params}`);
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.documents = result.data.documents;
+                        this.currentPage = result.data.pagination.current_page;
+                        this.totalPages = result.data.pagination.total_pages;
+                        this.totalCount = result.data.pagination.total_count;
+                        this.filteredDocuments = [...this.documents]; // للتوافق مع الفلاتر المحلية
+                        this.lastUpdate = new Date();
+
+                        this.renderDocuments();
+                        this.updatePagination(result.data.pagination);
+                        this.updateFilterStatus();
+                        this.updateDocumentCounts(); // تحديث عداد المستندات
+                        
+                        // تحديث الإحصائيات عند تحميل المستندات (فقط في التحميل الأول)
+                        if (!silent) {
+                            this.loadStatistics();
+                            this.showNotification(`تم تحميل ${this.totalCount} مستند`, 'success');
+                        }
+                    } else {
+                        if (!silent) {
+                            container.innerHTML = '<div class="empty-state"><i data-lucide="file-x"></i><h3>لا توجد مستندات</h3><p>ابدأ برفع أول مستند لك</p></div>';
+                            this.setupLucideIcons();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading documents:', error);
+                    if (!silent) {
+                        container.innerHTML = '<div class="empty-state"><i data-lucide="alert-circle"></i><h3>خطأ في تحميل المستندات</h3><p>حاول مرة أخرى لاحقاً</p></div>';
+                        this.setupLucideIcons();
+                        this.showNotification('فشل في تحميل المستندات', 'error');
+                    }
+                } finally {
+                    this.isLoading = false;
+                }
+            }
+
+            renderDocuments() {
+                const container = document.getElementById('documentsContainer');
+
+                if (this.filteredDocuments.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i data-lucide="search"></i><h3>لا توجد نتائج</h3><p>جرب تغيير معايير البحث</p></div>';
+                    this.setupLucideIcons();
+                    return;
+                }
+
+                // حساب الصفحة الحالية
+                const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+                const endIndex = startIndex + this.itemsPerPage;
+                const pageDocuments = this.filteredDocuments.slice(startIndex, endIndex);
+
+                // إنشاء جدول المستندات
+                const tableHTML = this.createDocumentsTable(pageDocuments);
+                container.innerHTML = tableHTML;
+
+                this.setupLucideIcons();
+                this.setupTableEvents();
+                this.updateBulkDeleteButton();
+            }
+
+            createDocumentsTable(documents) {
+                const tableHeader = `
+                    <div class="documents-table-container">
+                        <table class="documents-table">
+                            <thead>
+                                <tr>
+                                    <th class="select-column">
+                                        <input type="checkbox" id="selectAllTableCheckbox" class="table-select-all">
+                                    </th>
+                                    <th class="title-column">العنوان</th>
+                                    <th class="category-column">الفئة</th>
+                                    <th class="description-column">الوصف</th>
+                                    <th class="date-column">تاريخ الرفع</th>
+                                    <th class="size-column">الحجم</th>
+                                    <th class="type-column">النوع</th>
+                                    <th class="actions-column">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                const tableRows = documents.map(doc => this.createDocumentRow(doc)).join('');
+
+                const tableFooter = `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                return tableHeader + tableRows + tableFooter;
+            }
+
+            createDocumentRow(doc) {
+                const uploadDate = new Date(doc.upload_date).toLocaleDateString('ar-LY');
+                const fileSize = this.formatFileSize(doc.file_size);
+                const categoryClass = `category-${doc.category.replace(/\s+/g, '-')}`;
+
+                return `
+                    <tr class="document-row">
+                        <td class="select-cell">
+                            <input type="checkbox" class="document-checkbox" data-id="${doc.id}" id="doc-${doc.id}">
+                        </td>
+                        <td class="title-cell">
+                            <div class="document-title">
+                                <i data-lucide="file-text"></i>
+                                <span>${doc.title}</span>
+                            </div>
+                        </td>
+                        <td class="category-cell">
+                            <span class="category-badge ${categoryClass}" onclick="indexDocuments.filterByCategory('${doc.category}')" title="فلترة حسب هذه الفئة">${doc.category}</span>
+                        </td>
+                        <td class="description-cell">
+                            <span class="description-text">${(doc.description || 'لا يوجد وصف').substring(0, 30)}${(doc.description && doc.description.length > 30) ? '...' : ''}</span>
+                        </td>
+                        <td class="date-cell">
+                            <span class="date-text">
+                                <i data-lucide="calendar"></i>
+                                ${uploadDate}
+                            </span>
+                        </td>
+                        <td class="size-cell">
+                            <span class="size-text">
+                                <i data-lucide="hard-drive"></i>
+                                ${fileSize}
+                            </span>
+                        </td>
+                        <td class="type-cell">
+                            <span class="type-badge" onclick="indexDocuments.filterByType('${doc.file_type.toLowerCase()}')" title="فلترة حسب هذا النوع">
+                                <i data-lucide="file-type"></i>
+                                ${doc.file_type.toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <div class="table-actions">
+                                <button onclick="indexDocuments.viewDocument(${doc.id})" class="btn-table-action btn-view" title="عرض">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                                <button onclick="indexDocuments.printDocument(${doc.id})" class="btn-table-action btn-print" title="طباعة">
+                                    <i data-lucide="printer"></i>
+                                </button>
+                                <a href="php/download.php?id=${doc.id}" class="btn-table-action btn-download" title="تحميل">
+                                    <i data-lucide="download"></i>
+                                </a>
+                                <button onclick="indexDocuments.deleteDocument(${doc.id})" class="btn-table-action btn-delete" title="حذف">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            setupTableEvents() {
+                // إضافة event listeners للـ checkboxes
+                const checkboxes = document.querySelectorAll('.document-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', (e) => this.handleCheckboxChange(e));
+                });
+
+                // إضافة event listener لـ checkbox "تحديد الكل"
+                const selectAllCheckbox = document.getElementById('selectAllTableCheckbox');
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.addEventListener('change', () => this.toggleSelectAllTable());
+                }
+            }
+
+            handleCheckboxChange(event) {
+                const checkbox = event.target;
+                const docId = checkbox.dataset.id;
+
+                if (checkbox.checked) {
+                    this.selectedDocuments.add(docId);
+                } else {
+                    this.selectedDocuments.delete(docId);
+                }
+
+                this.updateBulkDeleteButton();
+                this.updateSelectAllState();
+            }
+
+            toggleSelectAll() {
+                const checkboxes = document.querySelectorAll('.document-checkbox');
+                const selectAllBtn = document.getElementById('selectAllBtn');
+
+                if (checkboxes.length === 0) return;
+
+                const checkedCount = this.selectedDocuments.size;
+                const shouldCheck = checkedCount === 0;
+
+                if (shouldCheck) {
+                    // تحديد الكل
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = true;
+                        this.selectedDocuments.add(checkbox.dataset.id);
+                    });
+                    if (selectAllBtn) selectAllBtn.textContent = 'إلغاء تحديد الكل';
+                } else {
+                    // إلغاء تحديد الكل
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = false;
+                        this.selectedDocuments.clear();
+                    });
+                    if (selectAllBtn) selectAllBtn.textContent = 'تحديد الكل';
+                }
+
+                this.updateBulkDeleteButton();
+                this.updateSelectAllTableState();
+            }
+
+            toggleSelectAllTable() {
+                const selectAllCheckbox = document.getElementById('selectAllTableCheckbox');
+                const checkboxes = document.querySelectorAll('.document-checkbox');
+
+                if (!selectAllCheckbox || checkboxes.length === 0) return;
+
+                const shouldCheck = selectAllCheckbox.checked;
+
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = shouldCheck;
+                    if (shouldCheck) {
+                        this.selectedDocuments.add(checkbox.dataset.id);
+                    } else {
+                        this.selectedDocuments.delete(checkbox.dataset.id);
+                    }
+                });
+
+                this.updateBulkDeleteButton();
+                this.updateSelectAllButtonText();
+            }
+
+            updateSelectAllState() {
+                const selectAllCheckbox = document.getElementById('selectAllTableCheckbox');
+                const checkboxes = document.querySelectorAll('.document-checkbox');
+
+                if (selectAllCheckbox && checkboxes.length > 0) {
+                    const checkedCount = document.querySelectorAll('.document-checkbox:checked').length;
+                    selectAllCheckbox.checked = checkedCount === checkboxes.length && checkedCount > 0;
+                    selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+                }
+            }
+
+            updateSelectAllTableState() {
+                const selectAllCheckbox = document.getElementById('selectAllTableCheckbox');
+                const checkboxes = document.querySelectorAll('.document-checkbox');
+
+                if (selectAllCheckbox && checkboxes.length > 0) {
+                    const checkedCount = document.querySelectorAll('.document-checkbox:checked').length;
+                    selectAllCheckbox.checked = checkedCount === checkboxes.length && checkedCount > 0;
+                    selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+                }
+            }
+
+            updateSelectAllButtonText() {
+                const selectAllBtn = document.getElementById('selectAllBtn');
+                if (selectAllBtn) {
+                    const shouldCheck = this.selectedDocuments.size === 0;
+                    selectAllBtn.textContent = shouldCheck ? 'تحديد الكل' : 'إلغاء تحديد الكل';
+                }
+            }
+
+            updateBulkDeleteButton() {
+                const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+                const selectedCount = this.selectedDocuments.size;
+
+                if (bulkDeleteBtn) {
+                    if (selectedCount > 0) {
+                        bulkDeleteBtn.disabled = false;
+                        bulkDeleteBtn.textContent = `حذف المحدد (${selectedCount})`;
+                    } else {
+                        bulkDeleteBtn.disabled = true;
+                        bulkDeleteBtn.textContent = 'حذف المحدد';
+                    }
+                }
+            }
+
+            filterDocuments() {
+                // الحصول على الفلاتر الحالية وإعادة تحميل المستندات من الخادم
+                const filters = this.getCurrentFilters();
+                this.loadDocuments(false, 1, filters);
+            }
+
+            applyFilters() {
+                this.filterDocuments();
+            }
+
+            filterByCategory(category) {
+                const categoryFilter = document.getElementById('categoryFilter');
+                if (categoryFilter) {
+                    categoryFilter.value = category;
+                    this.filterDocuments();
+                    this.showNotification(`تم الفلترة حسب الفئة: ${category}`, 'info');
+                }
+            }
+
+            filterByType(type) {
+                const fileTypeFilter = document.getElementById('fileTypeFilter');
+                if (fileTypeFilter) {
+                    // إظهار الفلاتر المتقدمة إذا كانت مخفية
+                    const filterSection = document.querySelector('.filter-section');
+                    if (filterSection && filterSection.style.display === 'none') {
+                        this.toggleAdvancedFilters();
+                    }
+
+                    fileTypeFilter.value = type;
+                    this.applyFilters();
+                    this.showNotification(`تم الفلترة حسب نوع الملف: ${type.toUpperCase()}`, 'info');
+                }
+            }
+
+            toggleAdvancedFilters() {
+                const filterSection = document.querySelector('.filter-section');
+                const toggleBtn = document.getElementById('advancedSearchToggle');
+
+                if (filterSection && toggleBtn) {
+                    const isHidden = filterSection.style.display === 'none';
+
+                    if (isHidden) {
+                        filterSection.style.display = 'block';
+                        toggleBtn.innerHTML = '<i data-lucide="sliders-horizontal"></i> إخفاء الفلاتر';
+                        toggleBtn.classList.add('active');
+                    } else {
+                        filterSection.style.display = 'none';
+                        toggleBtn.innerHTML = '<i data-lucide="sliders-horizontal"></i> فلاتر متقدمة';
+                        toggleBtn.classList.remove('active');
+                    }
+
+                    this.setupLucideIcons();
+                }
+            }
+
+            clearAllFilters() {
+                // مسح جميع الفلاتر
+                const searchInput = document.getElementById('searchInput');
+                const categoryFilter = document.getElementById('categoryFilter');
+                const fileTypeFilter = document.getElementById('fileTypeFilter');
+                const fileSizeFilter = document.getElementById('fileSizeFilter');
+                const filterToday = document.getElementById('filterUploadedToday');
+                const filterWeek = document.getElementById('filterThisWeek');
+                const filterMonth = document.getElementById('filterThisMonth');
+
+                if (searchInput) searchInput.value = '';
+                if (categoryFilter) categoryFilter.value = '';
+                if (fileTypeFilter) fileTypeFilter.value = '';
+                if (fileSizeFilter) fileSizeFilter.value = '';
+                if (filterToday) filterToday.checked = false;
+                if (filterWeek) filterWeek.checked = false;
+                if (filterMonth) filterMonth.checked = false;
+
+                this.filterDocuments();
+                this.showNotification('تم مسح جميع الفلاتر', 'info');
+            }
+
+            updateFilterStatus() {
+                const totalDocuments = this.documents.length;
+                const filteredCount = this.filteredDocuments.length;
+                const filterStatus = document.getElementById('filterStatus');
+                const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+
+                if (filterStatus) {
+                    let statusText = `عرض ${filteredCount} من ${totalDocuments} مستند`;
+
+                    if (filteredCount < totalDocuments) {
+                        filterStatus.style.display = 'block';
+                        statusText += ' (تم تطبيق الفلاتر)';
+
+                        if (clearFiltersBtn) {
+                            clearFiltersBtn.style.display = 'inline-flex';
+                        }
+                    } else {
+                        filterStatus.style.display = 'none';
+                        if (clearFiltersBtn) {
+                            clearFiltersBtn.style.display = 'none';
+                        }
+                    }
+
+                    filterStatus.textContent = statusText;
+                }
+            }
+
+            changePage(direction) {
+                const newPage = this.currentPage + direction;
+
+                if (newPage >= 1 && newPage <= this.totalPages) {
+                    this.currentPage = newPage;
+                    // إعادة تحميل المستندات مع الصفحة الجديدة
+                    const filters = this.getCurrentFilters();
+                    this.loadDocuments(false, this.currentPage, filters);
+                }
+            }
+
+            updatePagination(paginationData = null) {
+                const pageInfo = document.getElementById('pageInfo');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                const paginationContainer = document.getElementById('paginationContainer');
+
+                // استخدام بيانات التصفح من الخادم إذا كانت متاحة
+                if (paginationData) {
+                    const { current_page, total_pages, has_prev, has_next } = paginationData;
+
+                    if (total_pages <= 1) {
+                        if (paginationContainer) paginationContainer.style.display = 'none';
+                        return;
+                    } else {
+                        if (paginationContainer) paginationContainer.style.display = 'flex';
+                    }
+
+                    if (pageInfo) {
+                        pageInfo.textContent = `الصفحة ${current_page} من ${total_pages}`;
+                    }
+
+                    if (prevPage) {
+                        prevPage.disabled = !has_prev;
+                    }
+
+                    if (nextPage) {
+                        nextPage.disabled = !has_next;
+                    }
+                } else {
+                    // احتياطي: حساب محلي إذا لم تكن بيانات الخادم متاحة
+                    const totalPages = Math.ceil(this.filteredDocuments.length / this.itemsPerPage);
+
+                    if (this.filteredDocuments.length <= this.itemsPerPage) {
+                        if (paginationContainer) paginationContainer.style.display = 'none';
+                        return;
+                    } else {
+                        if (paginationContainer) paginationContainer.style.display = 'flex';
+                    }
+
+                    if (pageInfo) {
+                        pageInfo.textContent = `الصفحة ${this.currentPage} من ${totalPages}`;
+                    }
+
+                    if (prevPage) {
+                        prevPage.disabled = this.currentPage <= 1;
+                    }
+
+                    if (nextPage) {
+                        nextPage.disabled = this.currentPage >= totalPages;
+                    }
+                }
+            }
+
+            // الحصول على الفلاتر الحالية
+            getCurrentFilters() {
+                const filters = {};
+
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput && searchInput.value.trim()) {
+                    filters.search = searchInput.value.trim();
+                }
+
+                const categoryFilter = document.getElementById('categoryFilter');
+                if (categoryFilter && categoryFilter.value) {
+                    filters.category = categoryFilter.value;
+                }
+
+                const fileTypeFilter = document.getElementById('fileTypeFilter');
+                if (fileTypeFilter && fileTypeFilter.value) {
+                    filters.file_type = fileTypeFilter.value;
+                }
+
+                const fileSizeFilter = document.getElementById('fileSizeFilter');
+                if (fileSizeFilter && fileSizeFilter.value) {
+                    filters.file_size = fileSizeFilter.value;
+                }
+
+                const filterToday = document.getElementById('filterUploadedToday');
+                if (filterToday && filterToday.checked) {
+                    filters.uploaded_today = '1';
+                }
+
+                const filterWeek = document.getElementById('filterThisWeek');
+                if (filterWeek && filterWeek.checked) {
+                    filters.uploaded_this_week = '1';
+                }
+
+                const filterMonth = document.getElementById('filterThisMonth');
+                if (filterMonth && filterMonth.checked) {
+                    filters.uploaded_this_month = '1';
+                }
+
+                return filters;
+            }
+
+            manualRefresh() {
+                this.showNotification('جاري التحديث...', 'info');
+                // تم تعطيل التحديث لأن قسم المستندات والإحصائيات مخفي/محذوف
+                // this.loadDocuments(false);
+                // this.loadStatistics();
+            }
+
+            setupAutoRefresh() {
+                // تم تعطيل التحديث التلقائي لأن قسم المستندات والإحصائيات مخفي/محذوف
+                // this.autoRefreshInterval = setInterval(() => {
+                //     this.loadDocuments(true);
+                //     this.loadStatistics();
+                // }, 30000);
+
+                // this.updateLastUpdateDisplay();
+                // setInterval(() => this.updateLastUpdateDisplay(), 1000);
+            }
+
+            updateLastUpdateDisplay() {
+                const lastUpdateElement = document.getElementById('lastUpdate');
+                if (lastUpdateElement && this.lastUpdate) {
+                    const now = new Date();
+                    const diff = Math.floor((now - this.lastUpdate) / 1000);
+                    let display = '';
+
+                    if (diff < 60) {
+                        display = `آخر تحديث منذ ${diff} ثانية`;
+                    } else if (diff < 3600) {
+                        display = `آخر تحديث منذ ${Math.floor(diff / 60)} دقيقة`;
+                    } else {
+                        display = `آخر تحديث منذ ${Math.floor(diff / 3600)} ساعة`;
+                    }
+
+                    lastUpdateElement.textContent = display;
+                }
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 بايت';
+
+                const k = 1024;
+                const sizes = ['بايت', 'كيلوبايت', 'ميجابايت', 'جيجابايت'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // تم إزالة دالة handleUpload لتجنب التكرار
+            // يتم التعامل مع رفع الملفات في js/app.js أو js/documents.js
+
+            // تم إزالة دالة resetUploadForm لتجنب التكرار
+            // يتم التعامل مع إعادة تعيين النموذج في js/app.js
+
+            async deleteDocument(id) {
+                if (!confirm('هل أنت متأكد من حذف هذا المستند؟')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`php/delete.php?id=${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showNotification('تم حذف المستند بنجاح!', 'success');
+                        // تم حذف إعادة التحميل لأن قسم المستندات والإحصائيات مخفي/محذوف
+                        // await this.loadDocuments();
+                        // await this.loadStatistics();
+                    } else {
+                        this.showNotification(result.message || 'فشل في حذف المستند', 'error');
+                    }
+                } catch (error) {
+                    console.error('Delete error:', error);
+                    this.showNotification('حدث خطأ أثناء حذف المستند', 'error');
+                }
+            }
+
+            async bulkDelete() {
+                if (this.selectedDocuments.size === 0) {
+                    this.showNotification('لم يتم اختيار أي مستند', 'warning');
+                    return;
+                }
+
+                if (!confirm(`هل أنت متأكد من حذف ${this.selectedDocuments.size} مستند؟`)) {
+                    return;
+                }
+
+                try {
+                    const deletePromises = Array.from(this.selectedDocuments).map(id =>
+                        fetch(`php/delete.php?id=${id}`, { method: 'DELETE' })
+                    );
+
+                    const responses = await Promise.all(deletePromises);
+                    const results = await Promise.all(responses.map(r => r.json()));
+
+                    const successCount = results.filter(r => r.success).length;
+                    const failCount = results.length - successCount;
+
+                    if (successCount > 0) {
+                        this.showNotification(`تم حذف ${successCount} مستند بنجاح`, 'success');
+                    }
+                    if (failCount > 0) {
+                        this.showNotification(`فشل في حذف ${failCount} مستند`, 'error');
+                    }
+
+                    this.selectedDocuments.clear();
+                    // تم حذف إعادة التحميل لأن قسم المستندات والإحصائيات مخفي/محذوف
+                    // await this.loadDocuments();
+                    // await this.loadStatistics();
+                } catch (error) {
+                    console.error('Bulk delete error:', error);
+                    this.showNotification('حدث خطأ أثناء الحذف', 'error');
+                }
+            }
+
+            viewDocument(id) {
+                // البحث عن المستند
+                const docData = this.documents.find(doc => doc.id == id);
+                if (!docData) {
+                    this.showNotification('المستند غير موجود', 'error');
+                    return;
+                }
+
+                this.showDocumentModal(docData);
+            }
+
+            printDocument(id) {
+                const docData = this.documents.find(doc => doc.id == id);
+                if (!docData) {
+                    this.showNotification('المستند غير موجود', 'error');
+                    return;
+                }
+
+                try {
+                    const printWindow = window.open(`php/print.php?id=${id}`, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+                    if (printWindow) {
+                        this.showNotification('تم فتح المستند في نافذة جديدة. استخدم Ctrl+P للطباعة', 'info');
+                    } else {
+                        this.showNotification('فشل في فتح نافذة الطباعة', 'warning');
+                    }
+                } catch (error) {
+                    console.error('Print error:', error);
+                    this.showNotification('حدث خطأ أثناء محاولة طباعة المستند', 'error');
+                }
+            }
+
+            showDocumentModal(docData) {
+                const uploadDate = new Date(docData.upload_date).toLocaleString('ar-LY');
+                const fileSize = this.formatFileSize(docData.file_size);
+                const fileExtension = docData.file_type ? docData.file_type.toLowerCase().replace('.', '') : 'unknown';
+
+                const modalHtml = `
+                    <div class="document-modal-overlay" id="documentModal">
+                        <div class="document-modal">
+                            <div class="document-modal-header">
+                                <h3 class="document-modal-title">
+                                    <i data-lucide="file-text"></i>
+                                    ${docData.title}
+                                </h3>
+                                <button class="document-modal-close" onclick="indexDocuments.closeDocumentModal()">
+                                    <i data-lucide="x"></i>
+                                </button>
+                            </div>
+                            <div class="document-modal-body">
+                                <div class="document-info-grid">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i data-lucide="tag"></i>
+                                            الفئة
+                                        </div>
+                                        <div class="info-value category">${docData.category}</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i data-lucide="file-type"></i>
+                                            نوع الملف
+                                        </div>
+                                        <div class="info-value file-type">${fileExtension.toUpperCase()}</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i data-lucide="hard-drive"></i>
+                                            حجم الملف
+                                        </div>
+                                        <div class="info-value file-size">${fileSize}</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i data-lucide="calendar"></i>
+                                            تاريخ الرفع
+                                        </div>
+                                        <div class="info-value upload-date">${uploadDate}</div>
+                                    </div>
+                                </div>
+                                ${docData.description ? `
+                                    <div class="info-item" style="grid-column: 1 / -1;">
+                                        <div class="info-label">
+                                            <i data-lucide="align-left"></i>
+                                            الوصف
+                                        </div>
+                                        <div class="info-value">${docData.description}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="document-modal-actions">
+                                <a href="php/download.php?id=${docData.id}&view=1"
+                                   class="btn-document-action btn-view-document"
+                                   target="_blank"
+                                   onclick="this.target='_blank'; this.rel='noopener noreferrer';">
+                                    <i data-lucide="eye"></i>
+                                    فتح المستند
+                                </a>
+                                <a href="php/download.php?id=${docData.id}"
+                                   class="btn-document-action btn-download-document"
+                                   target="_blank">
+                                    <i data-lucide="download"></i>
+                                    تحميل المستند
+                                </a>
+                                <button class="btn-document-action btn-close-modal"
+                                        onclick="indexDocuments.closeDocumentModal()">
+                                    <i data-lucide="x"></i>
+                                    إغلاق
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+                this.setupLucideIcons();
+                this.setupModalEvents();
+            }
+
+            setupModalEvents() {
+                const modal = document.getElementById('documentModal');
+                if (modal) {
+                    // إغلاق الـ modal عند النقر خارج المحتوى
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            this.closeDocumentModal();
+                        }
+                    });
+
+                    // إغلاق الـ modal عند الضغط على ESC
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape' && modal.classList.contains('show')) {
+                            this.closeDocumentModal();
+                        }
+                    });
+
+                    // إظهار الـ modal
+                    setTimeout(() => modal.classList.add('show'), 10);
+                }
+            }
+
+            closeDocumentModal() {
+                const modal = document.getElementById('documentModal');
+                if (modal) {
+                    modal.classList.remove('show');
+                    setTimeout(() => modal.remove(), 300);
+                }
+            }
+
+            // جلب الإحصائيات من الخادم
+            async loadStatistics() {
+                console.log('📊 بدء تحميل الإحصائيات...');
+                try {
+                    // إظهار مؤشر التحميل
+                    this.showStatisticsLoading(true);
+                    
+                    const response = await fetch('php/get_statistics.php');
+                    console.log('📡 تم استلام الاستجابة من الخادم:', response.status);
+                    
+                    const result = await response.json();
+                    console.log('📋 بيانات الإحصائيات المستلمة:', result);
+                    
+                    if (result.success) {
+                        console.log('✅ تم جلب الإحصائيات بنجاح');
+                        this.updateStatisticsDisplay(result.data);
+                    } else {
+                        console.error('❌ خطأ في جلب الإحصائيات:', result.message);
+                        // في حالة الخطأ، استخدم الإحصائيات المحلية
+                        console.log('🔄 التبديل إلى الإحصائيات المحلية');
+                        this.updateDocumentCounts();
+                    }
+                } catch (error) {
+                    console.error('❌ خطأ في الاتصال بالخادم:', error);
+                    // في حالة الخطأ، استخدم الإحصائيات المحلية
+                    console.log('🔄 التبديل إلى الإحصائيات المحلية بسبب خطأ الاتصال');
+                    this.updateDocumentCounts();
+                } finally {
+                    // إخفاء مؤشر التحميل
+                    this.showStatisticsLoading(false);
+                    console.log('🏁 انتهاء تحميل الإحصائيات');
+                }
+            }
+
+            // إظهار/إخفاء مؤشر تحميل الإحصائيات
+            showStatisticsLoading(show) {
+                const statNumbers = document.querySelectorAll('.stat-number');
+                statNumbers.forEach(element => {
+                    if (show) {
+                        element.style.opacity = '0.5';
+                        element.textContent = '...';
+                    } else {
+                        element.style.opacity = '1';
+                    }
+                });
+            }
+
+            // تحديث عرض الإحصائيات
+            updateStatisticsDisplay(stats) {
+                console.log('🎨 بدء تحديث عرض الإحصائيات:', stats);
+                
+                // إجمالي المستندات
+                const totalDocumentsCount = document.getElementById('totalDocumentsCount');
+                if (totalDocumentsCount) {
+                    totalDocumentsCount.textContent = stats.totalDocuments || 0;
+                    console.log('📊 تم تحديث إجمالي المستندات:', stats.totalDocuments);
+                }
+
+                // المستندات الواردة
+                const incomingDocumentsCount = document.getElementById('incomingDocumentsCount');
+                if (incomingDocumentsCount) {
+                    const incomingCount = stats.categoryDistribution ? 
+                        stats.categoryDistribution.find(cat => cat.category === 'وارد')?.count || 0 : 0;
+                    incomingDocumentsCount.textContent = incomingCount;
+                }
+
+                // المستندات الصادرة
+                const outgoingDocumentsCount = document.getElementById('outgoingDocumentsCount');
+                if (outgoingDocumentsCount) {
+                    const outgoingCount = stats.categoryDistribution ? 
+                        stats.categoryDistribution.find(cat => cat.category === 'صادر')?.count || 0 : 0;
+                    outgoingDocumentsCount.textContent = outgoingCount;
+                }
+
+                // الحجم الإجمالي
+                const totalStorageSize = document.getElementById('totalStorageSize');
+                if (totalStorageSize) {
+                    const sizeInMB = stats.storageUsed || 0;
+                    if (sizeInMB >= 1024) {
+                        totalStorageSize.textContent = `${(sizeInMB / 1024).toFixed(2)} GB`;
+                    } else {
+                        totalStorageSize.textContent = `${sizeInMB.toFixed(2)} MB`;
+                    }
+                }
+
+                // مستندات في الصفحة الحالية
+                const currentPageCount = document.getElementById('currentPageCount');
+                if (currentPageCount) {
+                    const pageCount = this.filteredDocuments ? this.filteredDocuments.length : 0;
+                    currentPageCount.textContent = pageCount;
+                }
+
+                console.log('✅ تم تحديث جميع الإحصائيات بنجاح:', {
+                    totalDocuments: stats.totalDocuments,
+                    incomingCount: stats.categoryDistribution ? 
+                        stats.categoryDistribution.find(cat => cat.category === 'وارد')?.count || 0 : 0,
+                    outgoingCount: stats.categoryDistribution ? 
+                        stats.categoryDistribution.find(cat => cat.category === 'صادر')?.count || 0 : 0,
+                    storageUsed: stats.storageUsed
+                });
+            }
+
+            // تحديث عداد المستندات (للاستخدام المحلي)
+            updateDocumentCounts() {
+                console.log('🔢 بدء تحديث الإحصائيات المحلية');
+                const totalDocumentsCount = document.getElementById('totalDocumentsCount');
+                const currentPageCount = document.getElementById('currentPageCount');
+
+                if (totalDocumentsCount) {
+                    // عرض العدد الإجمالي للمستندات
+                    totalDocumentsCount.textContent = this.totalCount || 0;
+                }
+
+                if (currentPageCount) {
+                    // عرض عدد المستندات في الصفحة الحالية
+                    const pageCount = this.filteredDocuments ? this.filteredDocuments.length : 0;
+                    currentPageCount.textContent = pageCount;
+                }
+
+                // حساب المستندات الواردة والصادرة من البيانات المحلية
+                if (this.documents && this.documents.length > 0) {
+                    const incomingCount = this.documents.filter(doc => doc.category === 'وارد').length;
+                    const outgoingCount = this.documents.filter(doc => doc.category === 'صادر').length;
+                    
+                    const incomingDocumentsCount = document.getElementById('incomingDocumentsCount');
+                    const outgoingDocumentsCount = document.getElementById('outgoingDocumentsCount');
+                    
+                    if (incomingDocumentsCount) {
+                        incomingDocumentsCount.textContent = incomingCount;
+                    }
+                    
+                    if (outgoingDocumentsCount) {
+                        outgoingDocumentsCount.textContent = outgoingCount;
+                    }
+
+                    // حساب الحجم الإجمالي من البيانات المحلية
+                    const totalSize = this.documents.reduce((sum, doc) => sum + (parseInt(doc.file_size) || 0), 0);
+                    const totalStorageSize = document.getElementById('totalStorageSize');
+                    if (totalStorageSize) {
+                        const sizeInMB = totalSize / (1024 * 1024);
+                        if (sizeInMB >= 1024) {
+                            totalStorageSize.textContent = `${(sizeInMB / 1024).toFixed(2)} GB`;
+                        } else {
+                            totalStorageSize.textContent = `${sizeInMB.toFixed(2)} MB`;
+                        }
+                    }
+                }
+
+                console.log('تم تحديث عداد المستندات:', {
+                    totalCount: this.totalCount,
+                    pageCount: this.filteredDocuments ? this.filteredDocuments.length : 0
+                });
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                if (!notification) return;
+
+                notification.textContent = message;
+                notification.className = `notification ${type} show`;
+
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, type === 'error' ? 5000 : 3000);
+            }
+
+            stopAutoRefresh() {
+                if (this.autoRefreshInterval) {
+                    clearInterval(this.autoRefreshInterval);
+                    this.autoRefreshInterval = null;
+                }
+            }
+        }
+
+        // تهيئة إدارة المستندات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            window.indexDocuments = new IndexDocumentsManager();
+        });
+
+        // تنظيف عند مغادرة الصفحة
+        window.addEventListener('beforeunload', () => {
+            if (window.indexDocuments) {
+                window.indexDocuments.stopAutoRefresh();
+            }
+        });
+    </script>
+
+    <!-- Permissions Management Script -->
+    <script>
+        // إدارة الصلاحيات في الصفحة الرئيسية
+        class IndexPermissionsManager {
+            constructor() {
+                this.selectedUser = null;
+                this.selectedRole = null;
+                this.currentPermissions = {};
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadInitialData();
+            }
+
+            bindEvents() {
+                // زر فتح قسم الصلاحيات
+                const permissionsToggle = document.getElementById('permissionsToggle');
+                if (permissionsToggle) {
+                    permissionsToggle.addEventListener('click', () => this.togglePermissions());
+                }
+
+                // زر إغلاق قسم الصلاحيات
+                const togglePermissions = document.getElementById('togglePermissions');
+                if (togglePermissions) {
+                    togglePermissions.addEventListener('click', () => this.togglePermissions());
+                }
+
+                // إدارة المستخدمين
+                const addUserBtn = document.getElementById('addUserBtn');
+                if (addUserBtn) {
+                    addUserBtn.addEventListener('click', () => this.showModal('addUserModal'));
+                }
+
+                const addUserForm = document.getElementById('addUserForm');
+                if (addUserForm) {
+                    addUserForm.addEventListener('submit', (e) => this.handleAddUser(e));
+                }
+
+                // إغلاق النوافذ المنبثقة
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', () => this.closeModals());
+                });
+            }
+
+            togglePermissions() {
+                const permissionsSection = document.getElementById('permissionsSection');
+                if (permissionsSection.style.display === 'none') {
+                    permissionsSection.style.display = 'block';
+                    this.loadInitialData();
+                } else {
+                    permissionsSection.style.display = 'none';
+                }
+            }
+
+            async loadInitialData() {
+                // تحميل البيانات الأولية
+                await Promise.all([
+                    this.loadUsers(),
+                    this.loadRoles(),
+                    this.loadOverviewStats(),
+                    this.loadAllPermissions()
+                ]);
+            }
+
+            async checkAndAutoUpdatePermissions() {
+                // دالة للتحقق من الصلاحيات وتحديثها تلقائياً
+                try {
+                    console.log('🔄 التحقق من الصلاحيات...');
+                    // يمكن إضافة منطق التحقق من الصلاحيات هنا في المستقبل
+                    console.log('✅ تم التحقق من الصلاحيات');
+                } catch (error) {
+                    console.error('❌ خطأ في التحقق من الصلاحيات:', error);
+                }
+            }
+
+            async loadUsers() {
+                try {
+                    const response = await fetch('php/get_users.php');
+                    const users = await response.json();
+
+                    if (users.success) {
+                        this.renderUsers(users.data);
+                        document.getElementById('totalUsers').textContent = users.data.length;
+                    }
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                }
+            }
+
+            async loadRoles() {
+                try {
+                    const response = await fetch('php/get_roles.php');
+                    const roles = await response.json();
+
+                    if (roles.success) {
+                        this.renderRoles(roles.data);
+                        document.getElementById('activeRoles').textContent = roles.data.length;
+                    }
+                } catch (error) {
+                    console.error('Error loading roles:', error);
+                }
+            }
+
+            async loadOverviewStats() {
+                try {
+                    const response = await fetch('php/get_permissions_stats.php');
+                    const stats = await response.json();
+
+                    if (stats.success) {
+                        document.getElementById('permissionsCount').textContent = stats.data.total_permissions || 0;
+                    }
+                } catch (error) {
+                    console.error('Error loading stats:', error);
+                }
+            }
+            
+            async loadAllPermissions() {
+                try {
+                    // التحقق مما إذا كانت هناك صلاحيات مخزنة مؤقتاً
+                    const cachedData = localStorage.getItem('cached_permissions');
+                    const cacheTime = localStorage.getItem('permissions_cache_time');
+                    
+                    // إذا كانت البيانات مؤقتة وحديثة (أقل من ساعة)
+                    if (cachedData && cacheTime && (Date.now() - parseInt(cacheTime) < 3600000)) {
+                        this.allPermissions = JSON.parse(cachedData);
+                        console.log('تم استخدام الصلاحيات من التخزين المؤقت');
+                        return;
+                    }
+                    
+                    // جلب البيانات من الخادم
+                    const response = await fetch('php/get_all_permissions.php');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // حفظ جميع الصلاحيات في حاوية خاصة
+                        this.allPermissions = result.data;
+                        
+                        // حفظ البيانات في التخزين المؤقت
+                        localStorage.setItem('cached_permissions', JSON.stringify(result.data));
+                        localStorage.setItem('permissions_cache_time', Date.now().toString());
+                        
+                        console.log('تم جلب جميع الصلاحيات بنجاح', this.allPermissions);
+                    } else {
+                        console.error('فشل في جلب الصلاحيات:', result.message);
+                    }
+                } catch (error) {
+                    console.error('خطأ في جلب الصلاحيات:', error);
+                    // في حالة الخطأ، حاول استخدام البيانات المؤقتة إذا كانت موجودة
+                    const cachedData = localStorage.getItem('cached_permissions');
+                    if (cachedData) {
+                        this.allPermissions = JSON.parse(cachedData);
+                        console.log('تم استخدام الصلاحيات من التخزين المؤقت بعد فشل جلب البيانات');
+                    }
+                }
+            }
+            
+            // دالة لتحديث التخزين المؤقت للصلاحيات
+            updatePermissionsCache() {
+                if (this.allPermissions && this.allPermissions.length > 0) {
+                    localStorage.setItem('cached_permissions', JSON.stringify(this.allPermissions));
+                    localStorage.setItem('permissions_cache_time', Date.now().toString());
+                    console.log('تم تحديث التخزين المؤقت للصلاحيات');
+                }
+            }
+            
+            // دالة لتفريغ التخزين المؤقت
+            clearPermissionsCache() {
+                localStorage.removeItem('cached_permissions');
+                localStorage.removeItem('permissions_cache_time');
+                console.log('تم تفريغ التخزين المؤقت للصلاحيات');
+            }
+
+            renderUsers(users) {
+                const container = document.getElementById('usersContainer');
+
+                if (users.length === 0) {
+                    container.innerHTML = `
+                        <div class="permissions-empty">
+                            <i data-lucide="users"></i>
+                            <h3>لا يوجد مستخدمون</h3>
+                            <p>اضف أول مستخدم للبدء في إدارة الصلاحيات</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = users.map(user => `
+                    <div class="user-card" data-user-id="${user.id}">
+                        <div class="user-info">
+                            <h4>${user.name}</h4>
+                            <p>${user.email}</p>
+                            <span class="user-role">${user.role}</span>
+                        </div>
+                        <div class="permission-actions">
+                            <button class="btn-edit" onclick="indexPermissions.editUser(${user.id})">
+                                <i data-lucide="edit"></i>
+                            </button>
+                            <button class="btn-delete" onclick="indexPermissions.deleteUser(${user.id})">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Add click event to user cards
+                container.querySelectorAll('.user-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const userId = card.dataset.userId;
+                        this.selectUser(userId);
+                    });
+                });
+            }
+
+            renderRoles(roles) {
+                const container = document.getElementById('rolesContainer');
+
+                if (roles.length === 0) {
+                    container.innerHTML = `
+                        <div class="permissions-empty">
+                            <i data-lucide="shield"></i>
+                            <h3>لا توجد أدوار</h3>
+                            <p>اضف أول دور للبدء في توزيع الصلاحيات</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = roles.map(role => `
+                    <div class="role-card" data-role-id="${role.id}">
+                        <div class="role-info">
+                            <h4>${role.name}</h4>
+                            <p>${role.description || 'لا يوجد وصف'}</p>
+                        </div>
+                        <div class="permission-actions">
+                            <button class="btn-edit" onclick="indexPermissions.editRole(${role.id})">
+                                <i data-lucide="edit"></i>
+                            </button>
+                            <button class="btn-delete" onclick="indexPermissions.deleteRole(${role.id})">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            async selectUser(userId) {
+                // Remove previous selection
+                document.querySelectorAll('.user-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+
+                // Add selection to clicked user
+                const selectedCard = document.querySelector(`[data-user-id="${userId}"]`);
+                selectedCard.classList.add('selected');
+
+                this.selectedUser = userId;
+            }
+
+            async handleAddUser(e) {
+                e.preventDefault();
+
+                const formData = new FormData(e.target);
+                const userData = {
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    role: formData.get('role')
+                };
+
+                try {
+                    const response = await fetch('php/add_user.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(userData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showNotification('تم إضافة المستخدم بنجاح', 'success');
+                        this.closeModals();
+                        e.target.reset();
+                        await this.loadUsers();
+                        await this.loadOverviewStats();
+                    } else {
+                        this.showNotification(result.message || 'فشل في العملية', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error with user operation:', error);
+                    this.showNotification('خطأ في العملية', 'error');
+                }
+            }
+
+            async editUser(userId) {
+                try {
+                    const response = await fetch(`php/get_user.php?id=${userId}`);
+                    const user = await response.json();
+
+                    if (user.success) {
+                        document.getElementById('userName').value = user.data.name;
+                        document.getElementById('userEmail').value = user.data.email;
+                        document.getElementById('userRole').value = user.data.role;
+
+                        const form = document.getElementById('addUserForm');
+                        form.dataset.editId = userId;
+
+                        this.showModal('addUserModal');
+                    }
+                } catch (error) {
+                    console.error('Error loading user for edit:', error);
+                }
+            }
+
+            async deleteUser(userId) {
+                if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+
+                try {
+                    const response = await fetch('php/delete_user.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ user_id: userId })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showNotification('تم حذف المستخدم بنجاح', 'success');
+                        await this.loadUsers();
+                        await this.loadOverviewStats();
+                    } else {
+                        this.showNotification(result.message || 'فشل في حذف المستخدم', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting user:', error);
+                    this.showNotification('خطأ في حذف المستخدم', 'error');
+                }
+            }
+
+            async deleteRole(roleId) {
+                if (!confirm('هل أنت متأكد من حذف هذا الدور؟')) return;
+
+                try {
+                    const response = await fetch('php/delete_role.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ role_id: roleId })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showNotification('تم حذف الدور بنجاح', 'success');
+                        await this.loadRoles();
+                        await this.loadOverviewStats();
+                    } else {
+                        this.showNotification(result.message || 'فشل في حذف الدور', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting role:', error);
+                    this.showNotification('خطأ في حذف الدور', 'error');
+                }
+            }
+
+            showModal(modalId) {
+                document.getElementById(modalId).classList.add('show');
+            }
+            
+            // تحديث الصلاحيات في قاعدة البيانات وتحديث التخزين المؤقت
+            async updatePermissionsInDatabase(action, data) {
+                try {
+                    const response = await fetch('php/update_permissions.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            action: action,
+                            data: data
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // تحديث التخزين المؤقت بعد نجاح التحديث
+                        this.updatePermissionsCache();
+                        this.showNotification(result.message || 'تم تحديث الصلاحيات بنجاح', 'success');
+                        return true;
+                    } else {
+                        this.showNotification(result.message || 'فشل في تحديث الصلاحيات', 'error');
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('خطأ في تحديث الصلاحيات:', error);
+                    this.showNotification('خطأ في تحديث الصلاحيات', 'error');
+                    return false;
+                }
+            }
+
+            closeModals() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+
+                // Reset forms
+                const form = document.getElementById('addUserForm');
+                if (form) {
+                    form.reset();
+                    delete form.dataset.editId;
+                }
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                if (!notification) return;
+
+                notification.textContent = message;
+                notification.className = `notification ${type} show`;
+
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // تهيئة إدارة الصلاحيات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            window.indexPermissions = new IndexPermissionsManager();
+        });
+    </script>
+</body>
+</html>

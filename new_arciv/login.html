@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - نظام الأرشفة الإلكترونية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>📚 نظام الأرشفة الإلكترونية</h1>
+                <p>تسجيل الدخول إلى حسابك</p>
+            </div>
+
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username"> </label>
+                    <input type="text" id="username" name="username" placeholder="أدخل اسم المستخدم" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"> </label>
+                    <input type="password" id="password" name="password" placeholder="أدخل كلمة المرور" required>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i data-lucide="log-in"></i>
+                    تسجيل الدخول
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p>الإصدار 1.0.0</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <!-- Window Controls -->
+    <div class="window-controls">
+        <button id="maximizeBtn" class="window-btn maximize-btn" title="تكبير">
+            <i data-lucide="maximize"></i>
+        </button>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/window-controls.js"></script>
+</body>
+</html>

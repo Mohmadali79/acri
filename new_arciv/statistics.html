@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإحصائيات - نظام الأرشفة الإلكترونية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Statistics Styles -->
+    <style>
+        /* تحسين الكروت السداسية - جعل النص أبيض */
+        .stat-card .stat-title,
+        .stat-card .stat-value,
+        .stat-card .stat-subtitle {
+            color: white !important;
+        }
+
+        .stat-card h3,
+        .stat-card span {
+            color: white !important;
+        }
+
+        /* تحسين تنسيق الجدول */
+        .stats-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+            margin-top: 30px;
+            background: transparent;
+        }
+
+        .stats-table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            padding: 25px 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-table tbody tr {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .stats-table tbody tr:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+        }
+
+        .stats-table td {
+            text-align: center;
+            border-bottom: none;
+            position: relative;
+            z-index: 1;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .stats-table td:first-child {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 1.1rem;
+            text-align: right;
+        }
+
+        /* تحسين الصفوف المختلفة في الجدول */
+        .stats-table tbody tr:nth-child(1):hover {
+            border-color: #10b981;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.15);
+        }
+
+        .stats-table tbody tr:nth-child(2):hover {
+            border-color: #f59e0b;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.15);
+        }
+
+        .stats-table tbody tr:nth-child(3):hover {
+            border-color: #8b5cf6;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.15);
+        }
+
+        .stats-table tbody tr:nth-child(4):hover {
+            border-color: #ef4444;
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.15);
+        }
+
+        /* Statistics Page Specific Styles */
+        .statistics-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .statistics-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .statistics-header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 20px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-icon i {
+            width: 30px;
+            height: 30px;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: white;
+        }
+
+        .stat-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 10px 0 0 0;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .stat-subtitle {
+            font-size: 0.9rem;
+            margin: 5px 0 0 0;
+            color: white;
+            opacity: 0.7;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            min-height: 400px;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-container h3 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .chart-container canvas {
+            max-width: 100%;
+            height: 320px;
+            flex: 1;
+        }
+
+        .export-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .export-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .export-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .export-btn i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .last-update {
+            text-align: center;
+            margin-top: 30px;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .last-update i {
+            margin-left: 5px;
+        }
+
+        /* Growth indicators */
+        .growth-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .growth-up {
+            color: #10b981;
+        }
+
+        .growth-down {
+            color: #ef4444;
+        }
+
+        .growth-stable {
+            color: #6b7280;
+        }
+
+        /* Loading states */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .loading i {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 15px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            max-width: 350px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        /* Enhanced Chart Containers */
+        .chart-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .chart-container:hover::before {
+            opacity: 1;
+        }
+
+        .chart-container canvas {
+            position: relative;
+            z-index: 2;
+        }
+
+        .chart-container h3 {
+            position: relative;
+            z-index: 3;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-size: 1.4rem;
+            font-weight: 600;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Enhanced Statistics Cards with Glass Effect */
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: transform 0.6s ease;
+            z-index: 0;
+        }
+
+        .stat-card:hover::after {
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+
+        .stat-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Enhanced Table Styling */
+        .stats-table {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            margin: 30px 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-table::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 300% 100%;
+            animation: borderFlow 8s ease-in-out infinite;
+            border-radius: 15px 15px 0 0;
+            z-index: 1;
+        }
+
+        @keyframes borderFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .stats-table thead {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-table thead::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            z-index: 1;
+        }
+
+        .stats-table thead th {
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 22px 20px;
+            text-align: right;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats-table tbody tr {
+            background: white;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .stats-table tbody tr::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleY(0);
+            transition: transform 0.4s ease;
+            border-radius: 4px;
+        }
+
+        .stats-table tbody tr:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+
+        .stats-table tbody tr:hover::before {
+            transform: scaleY(1);
+        }
+
+        .stats-table tbody tr:nth-child(1) {
+            border-left: 4px solid #10b981;
+        }
+
+        .stats-table tbody tr:nth-child(2) {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .stats-table tbody tr:nth-child(3) {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .stats-table tbody tr:nth-child(4) {
+            border-left: 4px solid #ef4444;
+        }
+
+        .stats-table tbody tr:nth-child(1):hover {
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.15);
+        }
+
+        .stats-table tbody tr:nth-child(2):hover {
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.15);
+        }
+
+        .stats-table tbody tr:nth-child(3):hover {
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.15);
+        }
+
+        .stats-table tbody tr:nth-child(4):hover {
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.15);
+        }
+
+        .stats-table td {
+            padding: 20px;
+            text-align: center;
+            color: #374151;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-table td:first-child {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, rgba(249, 250, 251, 0.7) 0%, rgba(243, 244, 246, 0.7) 100%);
+            border-radius: 10px 0 0 10px;
+            padding-right: 25px;
+        }
+
+        .stats-table td:not(:first-child) {
+            font-size: 1.05rem;
+        }
+
+        .stats-table tbody tr:hover td:first-child {
+            background: linear-gradient(135deg, rgba(249, 250, 251, 0.9) 0%, rgba(243, 244, 246, 0.9) 100%);
+        }
+
+        /* Enhanced Export Buttons */
+        .export-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .export-btn:hover::before {
+            left: 100%;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Enhanced Loading Animation */
+        @keyframes pulse-glow {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+
+        .stat-card:hover .stat-icon {
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        /* Enhanced Notification */
+        .notification {
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.9), rgba(22, 163, 74, 0.9));
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 0.9));
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9));
+        }
+
+        /* Enhanced Table Animations */
+        .stats-table tbody tr {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .stats-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        .stats-table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+        .stats-table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+        .stats-table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Enhanced Cell Styling */
+        .stats-table td {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .stats-table td:hover {
+            background: rgba(102, 126, 234, 0.05);
+            padding-right: 25px;
+        }
+
+        /* Enhanced Value Styling */
+        .stats-table td:first-child::after {
+            content: "•";
+            position: absolute;
+            right: 8px;
+            color: #667eea;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        /* Enhanced Responsive Design */
+        @media (max-width: 1200px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+                max-width: 100%;
+                gap: 25px;
+            }
+
+            .chart-container {
+                min-height: 450px;
+                max-height: 550px;
+            }
+
+            .chart-container canvas {
+                height: 350px;
+            }
+
+            .chart-container h3 {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .statistics-header h1 {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 25px;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .export-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .chart-container h3 {
+                font-size: 1.2rem;
+            }
+
+            .stats-table {
+                font-size: 0.9rem;
+                border-radius: 10px;
+            }
+
+            .stats-table th,
+            .stats-table td {
+                padding: 12px 8px;
+            }
+
+            .stats-table thead th {
+                padding: 15px 10px;
+                font-size: 1rem;
+            }
+
+            .stats-table tbody tr {
+                margin-bottom: 10px;
+                border-radius: 8px;
+            }
+
+            .stats-table td:first-child {
+                font-size: 1rem;
+                border-radius: 8px 0 0 8px;
+            }
+
+            .stats-table td:hover {
+                padding-right: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .statistics-header {
+                padding: 30px 20px;
+            }
+
+            .statistics-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .charts-section {
+                gap: 20px;
+            }
+
+            .chart-container {
+                padding: 20px;
+            }
+
+            .chart-container h3 {
+                font-size: 1.1rem;
+            }
+
+            .export-btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+
+        /* Dark mode support (if needed in future) */
+        @media (prefers-color-scheme: dark) {
+            .chart-container,
+            .export-section {
+                background: linear-gradient(135deg, rgba(30, 30, 30, 0.95) 0%, rgba(45, 45, 45, 0.95) 100%);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .chart-container h3 {
+                color: #e5e7eb;
+            }
+        }
+
+        /* Enhanced Detailed Statistics Table */
+        .detailed-stats-container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .detailed-stats-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe);
+            background-size: 300% 100%;
+            animation: borderFlow 8s ease-in-out infinite;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .stats-header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 3px solid rgba(102, 126, 234, 0.15);
+            position: relative;
+        }
+
+        .stats-header-section::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .stats-header-section h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-summary {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .summary-item i {
+            width: 16px;
+            height: 16px;
+            color: #667eea;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Enhanced Table Header */
+        .stats-table thead th {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            border: none;
+            vertical-align: middle;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .header-content i {
+            width: 24px;
+            height: 24px;
+            opacity: 0.9;
+        }
+
+        .header-content span {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Enhanced Table Body */
+        .stats-table tbody tr {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.8) 100%);
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            margin-bottom: 15px;
+            height: 80px;
+        }
+
+        .stats-table tbody tr:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+
+        .stats-table tbody td {
+            height: 80px;
+            vertical-align: middle;
+            padding: 25px 16px;
+        }
+
+        /* Period-specific row styles */
+        .today-row {
+            border-left: 4px solid #10b981;
+        }
+
+        .today-row:hover {
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.15);
+        }
+
+        .week-row {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .week-row:hover {
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.15);
+        }
+
+        .month-row {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .month-row:hover {
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.15);
+        }
+
+        .total-row {
+            border-left: 4px solid #ef4444;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.02) 0%, rgba(220, 38, 38, 0.02) 100%);
+            font-weight: 700;
+        }
+
+        .total-row:hover {
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.15);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.04) 0%, rgba(220, 38, 38, 0.04) 100%);
+        }
+
+        /* Enhanced Period Cell */
+        .period-cell {
+            background: transparent;
+            border-radius: 0;
+            padding: 25px 16px;
+            min-width: 250px;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .period-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            height: 100%;
+            margin-right: 30px;
+        }
+
+        .period-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: relative;
+            margin-left: 10px;
+        }
+
+        .today-indicator {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .week-indicator {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .month-indicator {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .total-indicator {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .period-content i {
+            width: 24px;
+            height: 24px;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .period-content span {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .period-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 10;
+        }
+
+        .today-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .week-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .month-badge {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .total-badge {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Enhanced Value Cells */
+        .uploads-cell, .downloads-cell, .storage-cell {
+            padding: 25px 16px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .value-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 100%;
+        }
+
+        .value-content .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .value-content .unit {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Enhanced Hover Effects */
+        .stats-table tbody tr:hover .value-content .value {
+            color: #667eea;
+            transform: scale(1.05);
+            transition: all 0.3s ease;
+        }
+
+        .stats-table tbody tr:hover .value-content .unit {
+            color: #764ba2;
+            transform: scale(1.02);
+            transition: all 0.3s ease;
+        }
+
+        .stats-table tbody tr:hover .period-content i {
+            color: #667eea;
+            transform: scale(1.1);
+            transition: all 0.3s ease;
+        }
+
+        .stats-table tbody tr:hover .period-content span {
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .stats-table tbody tr:hover .performance-text {
+            color: #667eea;
+            font-weight: 800;
+            transition: all 0.3s ease;
+        }
+
+        .stats-table tbody tr:hover .period-indicator {
+            transform: scale(1.2);
+            transition: all 0.3s ease;
+        }
+
+        /* Enhanced Animations */
+        .stats-table tbody tr {
+            animation: slideInRow 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .stats-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        .stats-table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+        .stats-table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+        .stats-table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInRow {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Enhanced Responsive Design for Detailed Table */
+        @media (max-width: 768px) {
+            .detailed-stats-container {
+                padding: 20px;
+                margin: 20px 0;
+            }
+
+            .stats-header-section {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .stats-header-section h3 {
+                font-size: 1.4rem;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .stats-table {
+                min-width: 700px;
+                font-size: 0.9rem;
+            }
+
+            .stats-table thead th {
+                padding: 15px 10px;
+                font-size: 1rem;
+            }
+
+            .header-content {
+                gap: 5px;
+            }
+
+            .header-content i {
+                width: 20px;
+                height: 20px;
+            }
+
+            .header-content span {
+                font-size: 0.8rem;
+            }
+
+            .stats-table tbody tr {
+                margin-bottom: 10px;
+                height: 70px;
+            }
+
+            .stats-table tbody td {
+                height: 70px;
+            }
+
+            .period-cell {
+                padding: 15px 10px;
+                min-width: 150px;
+            }
+
+            .period-content {
+                gap: 8px;
+            }
+
+            .period-content i {
+                width: 20px;
+                height: 20px;
+            }
+
+            .period-content span {
+                font-size: 1rem;
+            }
+
+            .period-badge {
+                padding: 3px 8px;
+                font-size: 0.6rem;
+            }
+
+            .uploads-cell, .downloads-cell, .storage-cell, .performance-cell {
+                padding: 15px 10px;
+            }
+
+            .value-content .value {
+                font-size: 1.1rem;
+            }
+
+            .value-content .unit {
+                font-size: 0.7rem;
+            }
+
+            .performance-bar {
+                max-width: 100px;
+                height: 12px;
+            }
+
+            .performance-text {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .detailed-stats-container {
+                padding: 15px;
+                margin: 15px 0;
+            }
+
+            .stats-header-section h3 {
+                font-size: 1.2rem;
+            }
+
+            .stats-summary {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .summary-item {
+                font-size: 0.8rem;
+            }
+
+            .stats-table {
+                min-width: 500px;
+            }
+
+            .stats-table thead th {
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+
+            .period-cell {
+                padding: 12px 8px;
+                min-width: 120px;
+            }
+
+            .uploads-cell, .downloads-cell, .storage-cell {
+                padding: 12px 8px;
+            }
+
+            .value-content .value {
+                font-size: 1rem;
+            }
+        }
+
+        /* Enhanced Interactive Table Styles */
+        .stats-table tbody tr.selected-row {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%) !important;
+            border-color: #667eea !important;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25) !important;
+            transform: translateY(-2px) !important;
+        }
+
+        .stats-table tbody tr.related-highlight {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.08) 100%) !important;
+            border-color: #10b981 !important;
+        }
+
+        .stats-table tbody tr.selected-row .period-badge {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4) !important;
+            animation: pulse-selected 2s infinite;
+        }
+
+        @keyframes pulse-selected {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 6px 16px rgba(79, 70, 229, 0.6);
+            }
+        }
+
+        .stats-table tbody tr.selected-row .period-content i {
+            color: #4f46e5 !important;
+            transform: scale(1.2) !important;
+        }
+
+        .stats-table tbody tr.selected-row .value-content .value {
+            color: #4f46e5 !important;
+            font-weight: 800 !important;
+            text-shadow: 0 1px 2px rgba(79, 70, 229, 0.3);
+        }
+
+        .stats-table tbody tr.selected-row .value-content .unit {
+            color: #7c3aed !important;
+            font-weight: 600 !important;
+        }
+
+        /* Enhanced Row Highlighting */
+        .stats-table tbody tr.today-row.selected-row {
+            border-left-color: #10b981 !important;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25) !important;
+        }
+
+        .stats-table tbody tr.week-row.selected-row {
+            border-left-color: #f59e0b !important;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25) !important;
+        }
+
+        .stats-table tbody tr.month-row.selected-row {
+            border-left-color: #8b5cf6 !important;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.25) !important;
+        }
+
+        .stats-table tbody tr.total-row.selected-row {
+            border-left-color: #ef4444 !important;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25) !important;
+        }
+
+        /* Enhanced Click Feedback */
+        .stats-table tbody tr {
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .stats-table tbody tr:active {
+            transform: translateY(0) scale(0.98) !important;
+            transition: all 0.1s ease;
+        }
+
+        /* Enhanced Value Animation */
+        .value-content .value {
+            transition: all 0.3s ease;
+        }
+
+        .value-content .unit {
+            transition: all 0.3s ease;
+        }
+
+        /* Enhanced Badge Animations */
+        .period-badge {
+            transition: all 0.3s ease;
+        }
+
+        /* Enhanced Period Content Animations */
+        .period-content i {
+            transition: all 0.3s ease;
+        }
+
+        .period-content span {
+            transition: all 0.3s ease;
+        }
+
+        /* Enhanced Stats Summary Animations */
+        .stats-summary {
+            animation: fadeInSummary 0.8s ease;
+        }
+
+        @keyframes fadeInSummary {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Enhanced Responsive Table for Mobile */
+        @media (max-width: 480px) {
+            .stats-table {
+                font-size: 0.75rem;
+            }
+
+            .period-content {
+                gap: 4px;
+            }
+
+            .period-content i {
+                width: 16px;
+                height: 16px;
+            }
+
+            .period-content span {
+                font-size: 0.85rem;
+            }
+
+            .period-badge {
+                font-size: 0.55rem;
+                padding: 2px 6px;
+            }
+
+            .value-content .value {
+                font-size: 0.9rem;
+            }
+
+            .value-content .unit {
+                font-size: 0.65rem;
+            }
+
+            .header-content i {
+                width: 18px;
+                height: 18px;
+            }
+
+            .header-content span {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Enhanced Statistics Container */
+        .enhanced-stats-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enhanced-stats-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+
+        .enhanced-stats-container:hover::before {
+            opacity: 1;
+        }
+
+        .enhanced-stats-container > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Enhanced Table Styling for Better Alignment */
+        .stats-table {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .stats-table .period-column {
+            width: 25%;
+        }
+
+        .stats-table .uploads-column,
+        .stats-table .downloads-column,
+        .stats-table .storage-column {
+            width: 18%;
+        }
+
+        .stats-table .performance-column {
+            width: 21%;
+        }
+
+        .enhanced-stats-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe, #43e97b, #38f9d7);
+            background-size: 400% 100%;
+            animation: borderFlow 12s ease-in-out infinite;
+            border-radius: 20px 20px 0 0;
+        }
+
+        /* Statistics Overview Section */
+        .stats-overview-section {
+            margin-bottom: 40px;
+        }
+
+        .overview-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .overview-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .overview-card:hover::before {
+            opacity: 1;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.15);
+        }
+
+        .overview-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .overview-icon i {
+            width: 30px;
+            height: 30px;
+            color: white;
+        }
+
+        .overview-content h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .overview-value {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 8px;
+        }
+
+        .overview-subtitle {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Timeline Statistics Container */
+        .timeline-stats-container {
+            margin-bottom: 40px;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .timeline-title {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timeline-controls {
+            display: flex;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            border-radius: 20px;
+            padding: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-controls::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 20px;
+        }
+
+        .timeline-btn {
+            background: transparent;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            z-index: 2;
+            min-width: 100px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .timeline-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .timeline-btn:hover::before {
+            opacity: 1;
+        }
+
+        .timeline-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .timeline-btn.active::before {
+            opacity: 0;
+        }
+
+        .timeline-btn.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 15px;
+        }
+
+        .timeline-btn:hover:not(.active) {
+            background: rgba(102, 126, 234, 0.15);
+            color: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .timeline-btn:active {
+            transform: translateY(0) scale(0.98);
+            transition: transform 0.1s ease;
+        }
+
+        .timeline-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .timeline-btn.active:focus {
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4), 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .timeline-btn i {
+            width: 18px;
+            height: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-btn:hover i {
+            transform: scale(1.1);
+        }
+
+        .timeline-btn.active i {
+            color: white;
+        }
+
+        /* تأثير بصري للصف المحدد */
+        .timeline-row.selected-period {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transform: scale(1.02);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+        }
+
+        .stats-table tbody tr.selected-period {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Enhanced row animations */
+        .stats-table tbody tr {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .stats-table tbody tr:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .stats-table tbody tr:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .stats-table tbody tr:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .stats-table tbody tr:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .timeline-visualization {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .timeline-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.8) 100%);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .timeline-row:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+
+        .timeline-period {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 250px;
+            margin-right: 30px;
+        }
+
+        .period-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .today-indicator {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .week-indicator {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .month-indicator {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .total-indicator {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .period-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .period-label i {
+            width: 24px;
+            height: 24px;
+            color: #667eea;
+        }
+
+        .period-label span {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .timeline-metrics {
+            display: flex;
+            gap: 40px;
+            flex: 1;
+            justify-content: space-around;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 120px;
+        }
+
+        .metric-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .metric-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .metric-item.uploads .metric-bar::after {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .metric-item.downloads .metric-bar::after {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        .metric-item.storage .metric-bar::after {
+            background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+        }
+
+        .metric-value {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .metric-value .value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .metric-value .unit {
+            font-size: 0.8rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* Enhanced Table Styles */
+        .enhanced-table .performance-column {
+            width: 150px;
+        }
+
+        .performance-cell {
+            padding: 25px 16px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .performance-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            height: 100%;
+        }
+
+        .performance-bar {
+            width: 100%;
+            max-width: 140px;
+            height: 16px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            margin: 0 auto;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .performance-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .performance-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 6px;
+            animation: performanceShimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes performanceShimmer {
+            0%, 100% {
+                transform: translateX(-100%);
+            }
+            50% {
+                transform: translateX(100%);
+            }
+        }
+
+        .performance-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0;
+            text-align: center;
+        }
+
+        /* Comparison Section */
+        .comparison-container {
+            margin-top: 40px;
+        }
+
+        .comparison-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            min-height: 300px;
+        }
+
+        .comparison-card h4 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .comparison-chart {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* Responsive Design for Enhanced Statistics */
+        @media (max-width: 1200px) {
+            .timeline-metrics {
+                gap: 20px;
+            }
+
+            .metric-item {
+                min-width: 100px;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .enhanced-stats-container {
+                padding: 20px;
+                margin: 20px 0;
+            }
+
+            .timeline-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+
+            .timeline-title {
+                font-size: 1.5rem;
+            }
+
+            .timeline-controls {
+                justify-content: center;
+            }
+
+            .timeline-visualization {
+                padding: 20px;
+            }
+
+            .timeline-row {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+
+            .timeline-period {
+                min-width: auto;
+                margin-right: 0;
+                justify-content: center;
+            }
+
+            .timeline-metrics {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .metric-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                min-width: auto;
+                padding: 15px;
+                background: rgba(255, 255, 255, 0.8);
+                border-radius: 10px;
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .overview-card {
+                padding: 25px;
+            }
+
+            .comparison-card {
+                min-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timeline-controls {
+                flex-wrap: wrap;
+            }
+
+            .timeline-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+
+            .metric-item {
+                padding: 12px;
+            }
+
+            .metric-value .value {
+                font-size: 1.1rem;
+            }
+
+            .metric-value .unit {
+                font-size: 0.7rem;
+            }
+
+            .overview-card {
+                padding: 20px;
+            }
+
+            .overview-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Comparison Chart Styles */
+        .comparison-chart-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .comparison-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .comparison-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+
+        .comparison-label {
+            font-weight: 600;
+            color: #374151;
+            min-width: 80px;
+            font-size: 0.9rem;
+        }
+
+        .comparison-value {
+            font-weight: 700;
+            color: #4f46e5;
+            min-width: 60px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .comparison-bar {
+            flex: 1;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comparison-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 6px;
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .comparison-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 6px;
+            animation: comparisonShimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes comparisonShimmer {
+            0%, 100% {
+                transform: translateX(-100%);
+            }
+            50% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* Timeline Controls */
+        .timeline-controls {
+            animation: fadeInControls 0.8s ease;
+        }
+
+        @keyframes fadeInControls {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .timeline-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+        }
+
+        /* Enhanced Animations for New Elements */
+        .overview-card {
+            animation: slideInCard 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .overview-card:nth-child(1) { animation-delay: 0.1s; }
+        .overview-card:nth-child(2) { animation-delay: 0.2s; }
+        .overview-card:nth-child(3) { animation-delay: 0.3s; }
+        .overview-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInCard {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .timeline-row {
+            animation: slideInRow 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .timeline-row:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-row:nth-child(2) { animation-delay: 0.3s; }
+        .timeline-row:nth-child(3) { animation-delay: 0.5s; }
+        .timeline-row:nth-child(4) { animation-delay: 0.7s; }
+
+        @keyframes slideInRow {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .comparison-item {
+            animation: fadeInItem 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .comparison-item:nth-child(1) { animation-delay: 0.1s; }
+        .comparison-item:nth-child(2) { animation-delay: 0.2s; }
+        .comparison-item:nth-child(3) { animation-delay: 0.3s; }
+        .comparison-item:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInItem {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Enhanced Hover Effects */
+        .metric-item:hover .metric-bar {
+            transform: scaleY(1.2);
+        }
+
+        .metric-item:hover .metric-value .value {
+            color: #4f46e5;
+            transform: scale(1.1);
+        }
+
+        .metric-item:hover .metric-value .unit {
+            color: #7c3aed;
+        }
+
+        /* Enhanced Timeline Period Indicators */
+        .period-indicator {
+            animation: pulseIndicator 2s ease-in-out infinite;
+        }
+
+        .today-indicator {
+            animation-duration: 1.5s;
+        }
+
+        .week-indicator {
+            animation-duration: 2.5s;
+        }
+
+        .month-indicator {
+            animation-duration: 3s;
+        }
+
+        .total-indicator {
+            animation-duration: 4s;
+        }
+
+        @keyframes pulseIndicator {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(255, 255, 255, 0);
+            }
+        }
+
+        /* Enhanced Performance Indicator */
+        .performance-bar {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .performance-fill {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .performance-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: performanceGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes performanceGlow {
+            0%, 100% {
+                left: -100%;
+            }
+            50% {
+                left: 100%;
+            }
+        }
+
+        /* Enhanced Responsive Design for Mobile */
+        @media (max-width: 480px) {
+            .comparison-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .comparison-label {
+                min-width: auto;
+                font-size: 0.8rem;
+            }
+
+            .comparison-value {
+                min-width: auto;
+                font-size: 0.9rem;
+            }
+
+            .comparison-bar {
+                width: 100%;
+                height: 10px;
+            }
+
+            .metric-item {
+                padding: 10px;
+            }
+
+            .metric-value .value {
+                font-size: 0.95rem;
+            }
+
+            .metric-value .unit {
+                font-size: 0.65rem;
+            }
+
+            .overview-value {
+                font-size: 1.3rem;
+            }
+
+            .overview-subtitle {
+                font-size: 0.8rem;
+            }
+
+            .timeline-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .timeline-btn {
+                width: 100%;
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-width: auto;
+            }
+
+            .timeline-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: center;
+                text-align: center;
+            }
+        }
+
+        /* Control Panel Styles */
+        .control-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .control-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: #374151;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-btn.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .control-btn.active:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Refresh Button Animation */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .control-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        .control-btn:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Enhanced Button Styles */
+        .control-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .control-btn.refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .control-btn.refresh-btn:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .control-btn.refresh-btn:disabled {
+            background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+        }
+
+        /* Responsive Control Panel */
+        @media (max-width: 768px) {
+            .control-panel {
+                flex-direction: column;
+                gap: 15px;
+                padding: 12px;
+            }
+
+            .control-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .control-btn {
+                flex: 1;
+                justify-content: center;
+                padding: 12px 16px;
+                font-size: 0.85rem;
+            }
+
+            .last-update {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Enhanced Print styles */
+        @media print {
+            body {
+                background: white !important;
+                color: #333 !important;
+            }
+
+            .navbar,
+            .export-section,
+            .last-update,
+            .notification {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 20px !important;
+            }
+
+            .statistics-header {
+                background: white !important;
+                color: #333 !important;
+                border-bottom: 2px solid #667eea;
+                padding: 20px 0 !important;
+                margin-bottom: 30px;
+            }
+
+            .stat-card {
+                break-inside: avoid;
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                margin-bottom: 20px;
+            }
+
+            .chart-container {
+                break-inside: avoid;
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                margin-bottom: 20px;
+            }
+
+            .detailed-stats-container,
+            .enhanced-stats-container {
+                background: white !important;
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                margin: 20px 0;
+            }
+
+            .stats-table {
+                border: 1px solid #333 !important;
+                box-shadow: none !important;
+                margin: 20px 0;
+                background: white !important;
+            }
+
+            .stats-table thead {
+                background: #333 !important;
+                color: white !important;
+            }
+
+            .stats-table th,
+            .stats-table td {
+                border: 1px solid #ddd !important;
+                padding: 10px !important;
+            }
+
+            .stats-table tbody tr:nth-child(even) {
+                background: #f9f9f9;
+            }
+
+            .stats-table tbody tr:hover {
+                transform: none !important;
+                box-shadow: none !important;
+            }
+
+            .stats-table tbody tr.selected-row {
+                background: #e6f3ff !important;
+                border-color: #0066cc !important;
+            }
+
+            .stats-table td:first-child {
+                background: #f0f0f0 !important;
+            }
+
+            .charts-section {
+                display: block !important;
+            }
+
+            .chart-container canvas {
+                max-height: 300px !important;
+            }
+
+            .period-badge {
+                display: none !important;
+            }
+
+            .stats-summary {
+                display: none !important;
+            }
+
+            /* Enhanced Statistics Print Styles */
+            .timeline-visualization,
+            .comparison-container {
+                break-inside: avoid;
+            }
+
+            .metric-bar::after,
+            .performance-fill,
+            .comparison-fill {
+                background: #333 !important;
+            }
+
+            .overview-card,
+            .comparison-card {
+                break-inside: avoid;
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+
+            .timeline-controls {
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 6px;
+            }
+
+            .timeline-btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+                min-width: 80px;
+                flex: 1;
+            }
+
+            .timeline-btn i {
+                width: 16px;
+                height: 16px;
+            }
+
+            .metric-bar,
+            .performance-bar,
+            .comparison-bar {
+                background: #e0e0e0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>📚 نظام الأرشفة</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">الرئيسية</a></li>
+                <li><a href="documents.html" class="nav-link">المستندات</a></li>
+                <li><a href="permissions.html" class="nav-link">الصلاحيات</a></li>
+                <li><a href="statistics.html" class="nav-link active">الإحصائيات</a></li>
+                <li><a href="help.html" class="nav-link">المساعدة</a></li>
+            </ul>
+            <div class="nav-auth">
+                <button id="logoutBtn" class="btn-logout">تسجيل الخروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Statistics Header -->
+        <div class="statistics-header">
+            <h1>📊 الإحصائيات الشاملة</h1>
+            <p>نظرة شاملة على أداء النظام وإحصائيات المستندات</p>
+        </div>
+
+        <!-- Statistics Cards Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                    <h3 class="stat-value" id="totalDocuments">جاري التحميل...</h3>
+                    <p class="stat-title">إجمالي المستندات</p>
+                    <p class="stat-subtitle">جميع المستندات في النظام</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="folder"></i>
+                    </div>
+                    <h3 class="stat-value" id="totalCategories">جاري التحميل...</h3>
+                    <p class="stat-title">عدد الفئات</p>
+                    <p class="stat-subtitle">الفئات المختلفة للمستندات</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="upload"></i>
+                    </div>
+                    <h3 class="stat-value" id="uploadsToday">جاري التحميل...</h3>
+                    <p class="stat-title">الرفع اليوم</p>
+                    <p class="stat-subtitle">المستندات المرفوعة اليوم</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="download"></i>
+                    </div>
+                    <h3 class="stat-value" id="downloadsToday">جاري التحميل...</h3>
+                    <p class="stat-title">التحميل اليوم</p>
+                    <p class="stat-subtitle">التحميلات اليوم</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="hard-drive"></i>
+                    </div>
+                    <h3 class="stat-value" id="storageUsed">جاري التحميل...</h3>
+                    <p class="stat-title">مساحة التخزين</p>
+                    <p class="stat-subtitle">الحجم المستخدم</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <h3 class="stat-value" id="activeUsers">جاري التحميل...</h3>
+                    <p class="stat-title">المستخدمون النشطون</p>
+                    <p class="stat-subtitle">المستخدمون في النظام</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Growth Rate and Daily Activity -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <h3 class="stat-value" id="growthRate">جاري التحميل...</h3>
+                    <p class="stat-title">معدل النمو</p>
+                    <p class="stat-subtitle" id="growthTrend">مقارنة بالأسبوع الماضي</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon">
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <h3 class="stat-value" id="dailyActivity">جاري التحميل...</h3>
+                    <p class="stat-title">نشاط اليوم</p>
+                    <p class="stat-subtitle" id="dailyActivityTrend">مستوى النشاط الحالي</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="chart-container">
+                <h3>📈 توزيع المستندات حسب الفئة</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>📊 نشاط الرفع الأسبوعي</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Enhanced Statistics Display -->
+        <div class="enhanced-stats-container">
+
+
+            <!-- Interactive Timeline Statistics -->
+            <div class="timeline-stats-container">
+                <div class="timeline-header">
+                    <h3 class="timeline-title">⏱️ إحصائيات الجدولة الزمنية</h3>
+                    <div class="timeline-controls">
+                        <button class="timeline-btn active" data-period="daily">
+                            <i data-lucide="sun"></i>
+                            يومي
+                        </button>
+                        <button class="timeline-btn" data-period="weekly">
+                            <i data-lucide="calendar-days"></i>
+                            أسبوعي
+                        </button>
+                        <button class="timeline-btn" data-period="monthly">
+                            <i data-lucide="calendar"></i>
+                            شهري
+                        </button>
+                        <button class="timeline-btn" data-period="yearly">
+                            <i data-lucide="calendar-range"></i>
+                            سنوي
+                        </button>
+                    </div>
+                </div>
+
+                <div class="timeline-visualization">
+                    <div class="timeline-grid">
+                        <div class="timeline-row today-row">
+                            <div class="timeline-period">
+                                <div class="period-indicator today-indicator"></div>
+                                <div class="period-label">
+                                    <i data-lucide="sun"></i>
+                                    <span>اليوم</span>
+                                    <span class="period-badge today-badge">نشط</span>
+                                </div>
+                            </div>
+                            <div class="timeline-metrics">
+                                <div class="metric-item uploads">
+                                    <div class="metric-bar" style="width: 0%" id="todayUploadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="todayUploads2">0</span>
+                                        <span class="unit">رفع</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item downloads">
+                                    <div class="metric-bar" style="width: 0%" id="todayDownloadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="todayDownloads2">0</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item storage">
+                                    <div class="metric-bar" style="width: 0%" id="todayStorageBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="todayStorage2">0 MB</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-row week-row">
+                            <div class="timeline-period">
+                                <div class="period-indicator week-indicator"></div>
+                                <div class="period-label">
+                                    <i data-lucide="calendar-days"></i>
+                                    <span>هذا الأسبوع</span>
+                                    <span class="period-badge week-badge">أسبوعي</span>
+                                </div>
+                            </div>
+                            <div class="timeline-metrics">
+                                <div class="metric-item uploads">
+                                    <div class="metric-bar" style="width: 0%" id="weekUploadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="weekUploads2">0</span>
+                                        <span class="unit">رفع</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item downloads">
+                                    <div class="metric-bar" style="width: 0%" id="weekDownloadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="weekDownloads2">0</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item storage">
+                                    <div class="metric-bar" style="width: 0%" id="weekStorageBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="weekStorage2">0 MB</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-row month-row">
+                            <div class="timeline-period">
+                                <div class="period-indicator month-indicator"></div>
+                                <div class="period-label">
+                                    <i data-lucide="calendar"></i>
+                                    <span>هذا الشهر</span>
+                                    <span class="period-badge month-badge">شهري</span>
+                                </div>
+                            </div>
+                            <div class="timeline-metrics">
+                                <div class="metric-item uploads">
+                                    <div class="metric-bar" style="width: 0%" id="monthUploadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="monthUploads2">0</span>
+                                        <span class="unit">رفع</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item downloads">
+                                    <div class="metric-bar" style="width: 0%" id="monthDownloadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="monthDownloads2">0</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item storage">
+                                    <div class="metric-bar" style="width: 0%" id="monthStorageBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="monthStorage2">0 MB</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-row total-row">
+                            <div class="timeline-period">
+                                <div class="period-indicator total-indicator"></div>
+                                <div class="period-label">
+                                    <i data-lucide="archive"></i>
+                                    <span>الإجمالي</span>
+                                    <span class="period-badge total-badge">كلي</span>
+                                </div>
+                            </div>
+                            <div class="timeline-metrics">
+                                <div class="metric-item uploads">
+                                    <div class="metric-bar" style="width: 0%" id="totalUploadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="totalUploads2">0</span>
+                                        <span class="unit">رفع</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item downloads">
+                                    <div class="metric-bar" style="width: 0%" id="totalDownloadsBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="totalDownloads2">0</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </div>
+                                <div class="metric-item storage">
+                                    <div class="metric-bar" style="width: 0%" id="totalStorageBar"></div>
+                                    <div class="metric-value">
+                                        <span class="value" id="totalStorage2">0 MB</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Statistics Table (Enhanced) -->
+            <div class="detailed-stats-container">
+                <div class="stats-header-section">
+                    <h3>📋 الإحصائيات التفصيلية المحسنة</h3>
+                    <div class="stats-summary">
+                        <span class="summary-item">
+                            <i data-lucide="calendar"></i>
+                            آخر تحديث: <span id="tableLastUpdate">جاري التحديث...</span>
+                        </span>
+                        <span class="summary-item">
+                            <i data-lucide="refresh-cw"></i>
+                            تحديث تلقائي
+                        </span>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="stats-table enhanced-table">
+                        <thead >
+                            <tr >
+                                <th class="period-column">
+                                    <div class="header-content">
+                                        <i data-lucide="clock"></i>
+                                        <span>الفترة الزمنية</span>
+                                    </div>
+                                </th>
+                                <th class="uploads-column">
+                                    <div class="header-content">
+                                        <i data-lucide="upload"></i>
+                                        <span>المستندات المرفوعة</span>
+                                    </div>
+                                </th>
+                                <th class="downloads-column">
+                                    <div class="header-content">
+                                        <i data-lucide="download"></i>
+                                        <span>التحميلات</span>
+                                    </div>
+                                </th>
+                                <th class="storage-column">
+                                    <div class="header-content">
+                                        <i data-lucide="hard-drive"></i>
+                                        <span>مساحة التخزين</span>
+                                    </div>
+                                </th>
+                                <th class="performance-column">
+                                    <div class="header-content">
+                                        <i data-lucide="bar-chart-3"></i>
+                                        <span>الأداء</span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="today-row" data-period="today">
+                                <td class="period-cell">
+                                    <div class="period-content">
+                                        <div class="period-indicator today-indicator"></div>
+                                        <i data-lucide="sun"></i>
+                                        <span>اليوم</span>
+                                        <div class="period-badge today-badge">نشط</div>
+                                    </div>
+                                </td>
+                                <td class="uploads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="todayUploads">جاري التحميل...</span>
+                                        <span class="unit">مستند</span>
+                                    </div>
+                                </td>
+                                <td class="downloads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="todayDownloads">جاري التحميل...</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </td>
+                                <td class="storage-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="todayStorage">جاري التحميل...</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </td>
+                                <td class="performance-cell">
+                                    <div class="performance-indicator">
+                                        <div class="performance-bar">
+                                            <div class="performance-fill" id="todayPerformance" style="width: 0%"></div>
+                                        </div>
+                                        <span class="performance-text" id="todayPerformanceText">0%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="week-row" data-period="week">
+                                <td class="period-cell">
+                                    <div class="period-content">
+                                        <div class="period-indicator week-indicator"></div>
+                                        <i data-lucide="calendar-days"></i>
+                                        <span>هذا الأسبوع</span>
+                                        <div class="period-badge week-badge">أسبوعي</div>
+                                    </div>
+                                </td>
+                                <td class="uploads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="weekUploads">جاري التحميل...</span>
+                                        <span class="unit">مستند</span>
+                                    </div>
+                                </td>
+                                <td class="downloads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="weekDownloads">جاري التحميل...</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </td>
+                                <td class="storage-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="weekStorage">جاري التحميل...</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </td>
+                                <td class="performance-cell">
+                                    <div class="performance-indicator">
+                                        <div class="performance-bar">
+                                            <div class="performance-fill" id="weekPerformance" style="width: 0%"></div>
+                                        </div>
+                                        <span class="performance-text" id="weekPerformanceText">0%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="month-row" data-period="month">
+                                <td class="period-cell">
+                                    <div class="period-content">
+                                        <div class="period-indicator month-indicator"></div>
+                                        <i data-lucide="calendar"></i>
+                                        <span>هذا الشهر</span>
+                                        <div class="period-badge month-badge">شهري</div>
+                                    </div>
+                                </td>
+                                <td class="uploads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="monthUploads">جاري التحميل...</span>
+                                        <span class="unit">مستند</span>
+                                    </div>
+                                </td>
+                                <td class="downloads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="monthDownloads">جاري التحميل...</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </td>
+                                <td class="storage-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="monthStorage">جاري التحميل...</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </td>
+                                <td class="performance-cell">
+                                    <div class="performance-indicator">
+                                        <div class="performance-bar">
+                                            <div class="performance-fill" id="monthPerformance" style="width: 0%"></div>
+                                        </div>
+                                        <span class="performance-text" id="monthPerformanceText">0%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="total-row" data-period="total">
+                                <td class="period-cell">
+                                    <div class="period-content">
+                                        <div class="period-indicator total-indicator"></div>
+                                        <i data-lucide="archive"></i>
+                                        <span>الإجمالي</span>
+                                        <div class="period-badge total-badge">كلي</div>
+                                    </div>
+                                </td>
+                                <td class="uploads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="totalUploads">جاري التحميل...</span>
+                                        <span class="unit">مستند</span>
+                                    </div>
+                                </td>
+                                <td class="downloads-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="totalDownloads">جاري التحميل...</span>
+                                        <span class="unit">تحميل</span>
+                                    </div>
+                                </td>
+                                <td class="storage-cell">
+                                    <div class="value-content">
+                                        <span class="value" id="totalStorage">جاري التحميل...</span>
+                                        <span class="unit">مساحة</span>
+                                    </div>
+                                </td>
+                                <td class="performance-cell">
+                                    <div class="performance-indicator">
+                                        <div class="performance-bar">
+                                            <div class="performance-fill" id="totalPerformance" style="width: 0%"></div>
+                                        </div>
+                                        <span class="performance-text" id="totalPerformanceText">0%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="comparison-container">
+                <h3 class="comparison-title">📈 مقارنة الفترات الزمنية</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>مقارنة الرفع</h4>
+                        <div class="comparison-chart" id="uploadsComparison"></div>
+                    </div>
+                    <div class="comparison-card">
+                        <h4>مقارنة التحميل</h4>
+                        <div class="comparison-chart" id="downloadsComparison"></div>
+                    </div>
+                    <div class="comparison-card">
+                        <h4>مقارنة التخزين</h4>
+                        <div class="comparison-chart" id="storageComparison"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="export-section">
+            <h3>📤 تصدير الإحصائيات</h3>
+            <div class="export-buttons">
+                <button id="exportPdf" class="export-btn">
+                    <i data-lucide="file-text"></i>
+                    تصدير PDF
+                </button>
+                <button id="exportExcel" class="export-btn">
+                    <i data-lucide="file-spreadsheet"></i>
+                    تصدير Excel
+                </button>
+                <button id="exportCsv" class="export-btn">
+                    <i data-lucide="file"></i>
+                    تصدير CSV
+                </button>
+                <button id="exportMp4" class="export-btn">
+                    <i data-lucide="presentation"></i>
+                    عرض تقديمي
+                </button>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-buttons">
+                <button id="refreshBtn" class="control-btn">
+                    <i data-lucide="refresh-cw"></i>
+                    تحديث البيانات
+                </button>
+                <button id="autoRefreshToggle" class="control-btn active">
+                    <i data-lucide="play"></i>
+                    <span id="autoRefreshText">التحديث التلقائي</span>
+                </button>
+            </div>
+            <div class="last-update">
+                <i data-lucide="clock"></i>
+                آخر تحديث: <span id="lastUpdate">جاري التحديث...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/statistics.js"></script>
+
+    <script>
+        // تهيئة أيقونات Lucide
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // تهيئة الصفحة - البيانات ستأتي من ملف statistics.js
+        document.addEventListener('DOMContentLoaded', function() {
+            // تهيئة مدير الإحصائيات
+            if (typeof StatisticsManager !== 'undefined') {
+                new StatisticsManager();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار النظام - نظام الأرشفة الإلكترونية</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .test-result {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .success {
+            background: rgba(46, 204, 113, 0.8);
+            border: 1px solid #27ae60;
+        }
+        .error {
+            background: rgba(231, 76, 60, 0.8);
+            border: 1px solid #c0392b;
+        }
+        .info {
+            background: rgba(52, 152, 219, 0.8);
+            border: 1px solid #2980b9;
+        }
+        button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .links a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 0 10px;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        .links a:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .credentials {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .credentials h3 {
+            margin-top: 0;
+            color: #f1c40f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 اختبار نظام الأرشفة الإلكترونية</h1>
+        
+        <div class="credentials">
+            <h3>🔑 بيانات تسجيل الدخول</h3>
+            <p><strong>اسم المستخدم:</strong> admin</p>
+            <p><strong>كلمة المرور:</strong> admin123</p>
+        </div>
+        
+        <div class="test-section">
+            <h2>🔍 اختبارات النظام</h2>
+            <div id="results"></div>
+            
+            <button onclick="testDatabaseConnection()">اختبار قاعدة البيانات</button>
+            <button onclick="testLogin()">اختبار تسجيل الدخول</button>
+            <button onclick="testAllSystems()">اختبار شامل</button>
+        </div>
+        
+        <div class="links">
+            <a href="login.html">🚪 تسجيل الدخول</a>
+            <a href="index.html">🏠 الصفحة الرئيسية</a>
+            <a href="documents.html">📄 المستندات</a>
+        </div>
+    </div>
+
+    <script>
+        async function testDatabaseConnection() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<div class="test-result info">🔄 جاري اختبار الاتصال بقاعدة البيانات...</div>';
+            
+            try {
+                const response = await fetch('php/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=check'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    results.innerHTML = '<div class="test-result success">✅ قاعدة البيانات متصلة بنجاح!</div>';
+                } else {
+                    results.innerHTML = '<div class="test-result error">❌ فشل الاتصال بقاعدة البيانات</div>';
+                }
+            } catch (error) {
+                results.innerHTML = '<div class="test-result error">❌ خطأ في الاتصال: ' + error.message + '</div>';
+            }
+        }
+
+        async function testLogin() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<div class="test-result info">🔄 جاري اختبار تسجيل الدخول...</div>';
+            
+            try {
+                const response = await fetch('php/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=login&username=admin&password=admin123'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    results.innerHTML = `<div class="test-result success">
+                        ✅ تسجيل الدخول ناجح!<br>
+                        👤 المستخدم: ${data.user.username}<br>
+                        📧 البريد: ${data.user.email || 'غير محدد'}
+                    </div>`;
+                } else {
+                    results.innerHTML = '<div class="test-result error">❌ فشل تسجيل الدخول: ' + data.message + '</div>';
+                }
+            } catch (error) {
+                results.innerHTML = '<div class="test-result error">❌ خطأ في تسجيل الدخول: ' + error.message + '</div>';
+            }
+        }
+
+        async function testAllSystems() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<div class="test-result info">🔄 جاري اختبار جميع الأنظمة...</div>';
+            
+            let allResults = '';
+            
+            // اختبار قاعدة البيانات
+            try {
+                const dbResponse = await fetch('php/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=check'
+                });
+                
+                const dbData = await dbResponse.json();
+                
+                if (dbData.success) {
+                    allResults += '<div class="test-result success">✅ قاعدة البيانات: متصلة</div>';
+                } else {
+                    allResults += '<div class="test-result error">❌ قاعدة البيانات: غير متصلة</div>';
+                }
+            } catch (error) {
+                allResults += '<div class="test-result error">❌ قاعدة البيانات: خطأ في الاتصال</div>';
+            }
+            
+            // اختبار المصادقة
+            try {
+                const authResponse = await fetch('php/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'action=login&username=admin&password=admin123'
+                });
+                
+                const authData = await authResponse.json();
+                
+                if (authData.success) {
+                    allResults += '<div class="test-result success">✅ نظام المصادقة: يعمل</div>';
+                } else {
+                    allResults += '<div class="test-result error">❌ نظام المصادقة: لا يعمل</div>';
+                }
+            } catch (error) {
+                allResults += '<div class="test-result error">❌ نظام المصادقة: خطأ</div>';
+            }
+            
+            // اختبار المستندات
+            try {
+                const docsResponse = await fetch('php/get_documents.php');
+                const docsData = await docsResponse.json();
+                
+                if (docsData.success) {
+                    allResults += `<div class="test-result success">✅ نظام المستندات: يعمل (${docsData.documents.length} مستند)</div>`;
+                } else {
+                    allResults += '<div class="test-result error">❌ نظام المستندات: لا يعمل</div>';
+                }
+            } catch (error) {
+                allResults += '<div class="test-result error">❌ نظام المستندات: خطأ</div>';
+            }
+            
+            results.innerHTML = allResults;
+        }
+
+        // تشغيل اختبار تلقائي عند تحميل الصفحة
+        window.addEventListener('load', function() {
+            setTimeout(testAllSystems, 1000);
+        });
+    </script>
+</body>
+</html>

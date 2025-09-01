@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المستندات - نظام الأرشفة الإلكترونية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>📚 نظام الأرشفة</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">الرئيسية</a></li>
+                <li><a href="documents.html" class="nav-link active">المستندات</a></li>
+                <li><a href="permissions.html" class="nav-link">الصلاحيات</a></li>
+                <li><a href="statistics.html" class="nav-link">الإحصائيات</a></li>
+                <li><a href="help.html" class="nav-link">المساعدة</a></li>
+            </ul>
+            <div class="nav-auth">
+                <button id="logoutBtn" class="btn-logout">تسجيل الخروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="header">
+            <h1>📁 المستندات المؤرشفة</h1>
+            <p>عرض وإدارة جميع المستندات</p>
+        </header>
+
+        <div class="search-section">
+            <div class="search-card">
+                <h2>البحث في المستندات</h2>
+                <div class="search-controls">
+                    <div class="search-input-group">
+                        <input type="text" id="searchInput" placeholder="البحث في العناوين، الوصف، ونوع الملف...">
+                        <button id="searchBtn" class="btn-primary">
+                            <i data-lucide="search"></i>
+                            بحث
+                        </button>
+                    </div>
+                    <div class="quick-filters">
+                        <select id="categoryFilter">
+                            <option value="">جميع الفئات</option>
+                            <option value="وارد">وارد</option>
+                            <option value="صادر">صادر</option>
+                            <option value="إداري">إداري</option>
+                            <option value="مالي">مالي</option>
+                            <option value="تقني">تقني</option>
+                            <option value="قانوني">قانوني</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                        <button id="advancedSearchToggle" class="btn-secondary">
+                            <i data-lucide="sliders-horizontal"></i>
+                            فلاتر متقدمة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-card">
+                <h3>فلترة المستندات</h3>
+                <div class="filter-options">
+                    <div class="filter-group">
+                        <h4>فلاتر سريعة</h4>
+                        <div class="quick-filters-buttons">
+                            <button class="quick-filter-btn inbox-btn" onclick="documentsApp.quickFilterByCategory('وارد')">
+                                <i data-lucide="inbox"></i>
+                                الوارد
+                            </button>
+                            <button class="quick-filter-btn outbox-btn" onclick="documentsApp.quickFilterByCategory('صادر')">
+                                <i data-lucide="send"></i>
+                                الصادر
+                            </button>
+                            <button class="quick-filter-btn clear-btn" onclick="documentsApp.clearAllFilters()">
+                                <i data-lucide="x-circle"></i>
+                                مسح الفلاتر
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>فلترة حسب التاريخ</h4>
+                        <label>
+                            <input type="checkbox" id="filterUploadedToday"> مرفوعة اليوم
+                        </label>
+                        <label>
+                            <input type="checkbox" id="filterThisWeek"> مرفوعة هذا الأسبوع
+                        </label>
+                        <label>
+                            <input type="checkbox" id="filterThisMonth"> مرفوعة هذا الشهر
+                        </label>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>فلترة حسب نوع الملف</h4>
+                        <select id="fileTypeFilter">
+                            <option value="">جميع أنواع الملفات</option>
+                            <option value="pdf">PDF</option>
+                            <option value="doc">DOC</option>
+                            <option value="docx">DOCX</option>
+                            <option value="xls">XLS</option>
+                            <option value="xlsx">XLSX</option>
+                            <option value="ppt">PPT</option>
+                            <option value="pptx">PPTX</option>
+                            <option value="txt">TXT</option>
+                            <option value="jpg">JPG</option>
+                            <option value="png">PNG</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>فلترة حسب حجم الملف</h4>
+                        <select id="fileSizeFilter">
+                            <option value="">جميع الأحجام</option>
+                            <option value="small">صغير (أقل من 1 MB)</option>
+                            <option value="medium">متوسط (1-10 MB)</option>
+                            <option value="large">كبير (أكثر من 10 MB)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="documents-section">
+            <div class="section-header">
+                <h2>قائمة المستندات</h2>
+                <div class="section-actions">
+                    <div class="status-info">
+                        <span id="lastUpdate" class="last-update"></span>
+                        <span class="auto-refresh-indicator">
+                            <i data-lucide="wifi"></i>
+                            تحديث تلقائي
+                        </span>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="refreshBtn" class="refresh-btn">
+                            <i data-lucide="refresh-cw"></i>
+                            تحديث
+                        </button>
+                        <button id="selectAllBtn" class="btn-secondary">
+                            <i data-lucide="check-square"></i>
+                            تحديد الكل
+                        </button>
+                        <button id="bulkDeleteBtn" class="btn-danger" disabled>
+                            <i data-lucide="trash-2"></i>
+                            حذف المحدد
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="filter-status-bar">
+                <span id="filterStatus" class="filter-status-text">جاري تحميل المستندات...</span>
+            </div>
+
+            <div id="documentsList" class="documents-list">
+                <!-- سيتم تحميل المستندات هنا -->
+            </div>
+        </div>
+
+        <div class="pagination">
+            <button id="prevPage" class="btn-secondary">السابق</button>
+            <span id="pageInfo">الصفحة 1 من 1</span>
+            <button id="nextPage" class="btn-secondary">التالي</button>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/documents.js"></script>
+</body>
+</html>

@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الصلاحيات - نظام الأرشفة الإلكترونية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Additional CSS for Permissions - Enhanced Distinguished Design -->
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 12px 40px rgba(0, 0, 0, 0.15);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.2);
+            --border-radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Enhanced Page Background with Animated Gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe, #43e97b, #38f9d7);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Distinguished Container with Glassmorphism */
+        .permissions-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--glass-border);
+            min-height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .permissions-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .permissions-container h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .permissions-container h2::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        /* Premium Stats Overview with Floating Cards */
+        .stats-overview {
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            transform: perspective(1000px) rotateX(0deg);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(102, 126, 234, 0.05), transparent);
+            animation: rotate 15s linear infinite reverse;
+            z-index: -1;
+        }
+
+        .stat-card:hover {
+            transform: perspective(1000px) rotateX(-5deg) translateY(-15px) scale(1.05);
+            box-shadow: var(--shadow-heavy);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card:nth-child(1) { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); }
+        .stat-card:nth-child(2) { background: linear-gradient(135deg, rgba(240, 147, 251, 0.1), rgba(245, 87, 108, 0.1)); }
+        .stat-card:nth-child(3) { background: linear-gradient(135deg, rgba(79, 172, 254, 0.1), rgba(0, 242, 254, 0.1)); }
+        .stat-card:nth-child(4) { background: linear-gradient(135deg, rgba(67, 233, 123, 0.1), rgba(56, 249, 215, 0.1)); }
+        .stat-card:nth-child(5) { background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 87, 34, 0.1)); }
+        .stat-card:nth-child(6) { background: linear-gradient(135deg, rgba(156, 39, 176, 0.1), rgba(255, 64, 129, 0.1)); }
+
+        .stat-icon {
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-icon i {
+            font-size: 3rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.3));
+        }
+
+        .stat-info h3 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-info p {
+            color: #6b7280;
+            font-size: 1.1rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Premium Filter Card with Neon Effects */
+        .filter-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(102, 126, 234, 0.05), transparent);
+            animation: shimmer 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-50%) translateY(-50%) rotate(0deg); }
+            50% { transform: translateX(50%) translateY(50%) rotate(180deg); }
+        }
+
+        .filter-card h2 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 30px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .filter-card h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--secondary-gradient);
+            border-radius: 2px;
+        }
+
+        /* Enhanced Section Header with Animated Border */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            position: relative;
+        }
+
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 300% 100%;
+            animation: borderFlow 4s ease-in-out infinite;
+        }
+
+        @keyframes borderFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        /* Premium Users and Roles Section */
+        .users-roles-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .users-list h3, .roles-list h3 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 3px solid;
+            border-image: var(--secondary-gradient) 1;
+            padding-bottom: 12px;
+            position: relative;
+        }
+
+        .users-list h3::before, .roles-list h3::before {
+            content: '👥';
+            margin-left: 10px;
+            opacity: 0.8;
+        }
+
+        .roles-list h3::before {
+            content: '🛡️';
+        }
+
+        /* Enhanced Scrollable Containers with Premium Custom Scrollbar */
+        .users-container, .roles-container {
+            display: grid;
+            gap: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(102, 126, 234, 0.4) transparent;
+            position: relative;
+        }
+
+        /* Premium Scrollbar Styling */
+        .users-container::-webkit-scrollbar,
+        .roles-container::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        .users-container::-webkit-scrollbar-track,
+        .roles-container::-webkit-scrollbar-track {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            border-radius: 20px;
+            margin: 10px 0;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .users-container::-webkit-scrollbar-thumb,
+        .roles-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            border: 3px solid transparent;
+            background-clip: padding-box;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .users-container::-webkit-scrollbar-thumb:hover,
+        .roles-container::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            box-shadow: 0 6px 20px rgba(240, 147, 251, 0.4);
+            transform: scale(1.3);
+            border-radius: 25px;
+        }
+
+        .users-container::-webkit-scrollbar-thumb:active,
+        .roles-container::-webkit-scrollbar-thumb:active {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.5);
+        }
+
+        /* Corner styling */
+        .users-container::-webkit-scrollbar-corner,
+        .roles-container::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        /* Scroll Indicator */
+        .users-container::before,
+        .roles-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg,
+                rgba(102, 126, 234, 0.1) 0%,
+                rgba(102, 126, 234, 0.3) 50%,
+                rgba(102, 126, 234, 0.1) 100%);
+            border-radius: 1px;
+            z-index: 1;
+            opacity: 0.8;
+        }
+
+        /* Enhanced Scroll Behavior */
+        .users-container,
+        .roles-container {
+            scroll-behavior: smooth;
+        }
+
+        /* Hide scrollbar on touch devices */
+        @media (hover: none) and (pointer: coarse) {
+            .users-container::-webkit-scrollbar,
+            .roles-container::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .users-container::-webkit-scrollbar-thumb,
+            .roles-container::-webkit-scrollbar-thumb {
+                border: 1px solid transparent;
+                background-clip: padding-box;
+            }
+        }
+
+        /* Firefox scrollbar styling */
+        .users-container,
+        .roles-container {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(102, 126, 234, 0.4) rgba(102, 126, 234, 0.1);
+        }
+
+        .users-container:hover,
+        .roles-container:hover {
+            scrollbar-color: rgba(102, 126, 234, 0.6) rgba(102, 126, 234, 0.2);
+        }
+
+        /* Premium User and Role Cards */
+        .user-card, .role-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 25px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transform: perspective(1000px) rotateX(0deg);
+        }
+
+        .user-card::before, .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .user-card:hover::before, .role-card:hover::before {
+            left: 100%;
+        }
+
+        .user-card:hover, .role-card:hover {
+            transform: perspective(1000px) rotateX(-5deg) translateY(-10px) scale(1.03);
+            box-shadow: var(--shadow-heavy);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .user-card.selected, .role-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+            transform: perspective(1000px) rotateX(-3deg) translateY(-5px);
+        }
+
+        .user-info h4, .role-info h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .user-info p, .role-info p {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .user-role {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Enhanced Permission Actions */
+        .permission-actions {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: var(--transition);
+        }
+
+        .user-card:hover .permission-actions,
+        .role-card:hover .permission-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-edit, .btn-delete {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-edit {
+            background: var(--warning-gradient);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-delete {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.15) rotate(-10deg);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Premium Empty State */
+        .permissions-empty {
+            text-align: center;
+            padding: 60px 30px;
+            color: #95a5a6;
+            position: relative;
+        }
+
+        .permissions-empty::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .permissions-empty i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .permissions-empty h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .permissions-empty p {
+            font-size: 1.1rem;
+            color: #6b7280;
+        }
+
+        /* Premium Modal with Glassmorphism */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.8) translateY(-20px);
+            transition: var(--transition);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid;
+            border-image: var(--primary-gradient) 1;
+        }
+
+        .modal-header h3 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #95a5a6;
+            padding: 12px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .close-modal:hover {
+            background: var(--danger-gradient);
+            color: white;
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: 'Cairo', sans-serif;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        /* Premium Notification */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 25px;
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px) translateY(-20px) scale(0.8);
+            opacity: 0;
+            transition: var(--transition);
+            max-width: 380px;
+            box-shadow: var(--shadow-heavy);
+            backdrop-filter: blur(10px);
+        }
+
+        .notification.show {
+            transform: translateX(0) translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .notification.success {
+            background: var(--success-gradient);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .notification.error {
+            background: var(--danger-gradient);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .notification.info {
+            background: var(--primary-gradient);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Premium Permission Items */
+        .permission-item {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .permission-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.05), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .permission-item:hover::before {
+            left: 100%;
+        }
+
+        .permission-item:hover {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .permission-item label {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #374151;
+            font-size: 1rem;
+        }
+
+        .permission-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+            transform: scale(1.2);
+        }
+
+        /* Premium Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Enhanced Responsive Design */
+        @media (max-width: 1024px) {
+            .users-roles-section {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .permissions-container {
+                padding: 25px;
+                margin: 10px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+                padding: 25px;
+            }
+
+            .filter-card {
+                padding: 25px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+
+            .section-actions {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .stat-card {
+                padding: 25px;
+            }
+
+            .stat-info h3 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .permissions-container {
+                padding: 20px;
+                margin: 5px;
+            }
+
+            .filter-card {
+                padding: 20px;
+            }
+
+            .modal-content {
+                width: 98%;
+                margin: 10px;
+                padding: 20px;
+            }
+
+            .section-header {
+                gap: 15px;
+            }
+
+            .section-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .section-actions button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .users-container, .roles-container {
+                max-height: 300px;
+            }
+
+            .user-card, .role-card {
+                padding: 20px;
+            }
+        }
+
+        /* Premium Button Enhancements */
+        .btn-primary, .btn-secondary {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            border: 2px solid transparent;
+        }
+
+        .btn-primary::before, .btn-secondary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary-gradient);
+            transition: left 0.6s ease;
+        }
+
+        .btn-primary:hover::before, .btn-secondary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover, .btn-secondary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active, .btn-secondary:active {
+            transform: translateY(-1px) scale(0.98);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-gradient);
+            box-shadow: 0 6px 20px rgba(240, 147, 251, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 12px 30px rgba(240, 147, 251, 0.4);
+        }
+
+        /* Enhanced Scrollbar for All Containers */
+        .permissions-container::-webkit-scrollbar,
+        .users-container::-webkit-scrollbar,
+        .roles-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .permissions-container::-webkit-scrollbar-track,
+        .users-container::-webkit-scrollbar-track,
+        .roles-container::-webkit-scrollbar-track {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .permissions-container::-webkit-scrollbar-thumb,
+        .users-container::-webkit-scrollbar-thumb,
+        .roles-container::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .permissions-container::-webkit-scrollbar-thumb:hover,
+        .users-container::-webkit-scrollbar-thumb:hover,
+        .roles-container::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-gradient);
+            transform: scale(1.2);
+        }
+
+        /* Premium Focus States */
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .btn-primary:focus,
+        .btn-secondary:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        }
+
+        /* Enhanced Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stat-card {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .stat-card:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .stat-card:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        .stat-card:nth-child(4) {
+            animation-delay: 3s;
+        }
+
+        .stat-card:nth-child(5) {
+            animation-delay: 4s;
+        }
+
+        .stat-card:nth-child(6) {
+            animation-delay: 5s;
+        }
+
+        /* Enhanced Permissions Styles */
+        .permissions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .permissions-summary {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .active-permissions {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .permissions-category {
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .category-title i {
+            width: 20px;
+            height: 20px;
+            color: #667eea;
+        }
+
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .permission-item {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .permission-item:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .permission-item.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .permission-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .permission-checkbox input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+            transform: scale(1.2);
+            margin-top: 2px;
+        }
+
+        .permission-content {
+            flex: 1;
+        }
+
+        .permission-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .permission-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 5px;
+        }
+
+        .permission-source {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .permissions-actions {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-save-permissions {
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-save-permissions:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-save-permissions i {
+            width: 18px;
+            height: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .permissions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .permissions-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>📚 نظام الأرشفة</h2>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">الرئيسية</a></li>
+                <li><a href="documents.html" class="nav-link">المستندات</a></li>
+                
+                <li><a href="permissions.html" class="nav-link active">الصلاحيات</a></li>
+                <li><a href="statistics.html" class="nav-link">الإحصائيات</a></li>
+                <li><a href="help.html" class="nav-link">المساعدة</a></li>
+            </ul>
+            <div class="nav-auth">
+                <button id="logoutBtn" class="btn-logout">تسجيل الخروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="header">
+            <h1>🔐 إدارة الصلاحيات</h1>
+            <p>إدارة وتوزيع صلاحيات المستخدمين في النظام</p>
+        </header>
+
+        <!-- Overview Section -->
+        <div class="stats-overview">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalUsers">0</h3>
+                        <p>إجمالي المستخدمين</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="shield"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="activeRoles">0</h3>
+                        <p>الأدوار النشطة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="key"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="permissionsCount">0</h3>
+                        <p>إجمالي الصلاحيات</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="activeSessions">0</h3>
+                        <p>الجلسات النشطة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="recentActivities">0</h3>
+                        <p>الأنشطة الحديثة</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="heart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="systemHealth">100%</h3>
+                        <p>حالة النظام</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users and Roles Management Section -->
+        <div class="filter-section">
+            <div class="filter-card">
+                <div class="section-header">
+                    <h2>إدارة المستخدمين والأدوار</h2>
+                    <div class="section-actions">
+                        <button id="addUserBtn" class="btn-primary">
+                            <i data-lucide="user-plus"></i>
+                            إضافة مستخدم
+                        </button>
+                        <button id="addRoleBtn" class="btn-secondary">
+                            <i data-lucide="plus"></i>
+                            إضافة دور
+                        </button>
+                    </div>
+                </div>
+
+                <div class="users-roles-section">
+                    <div class="users-list">
+                        <h3>المستخدمون</h3>
+                        <div id="usersContainer" class="users-container">
+                            <!-- سيتم تحميل المستخدمين هنا -->
+                        </div>
+                    </div>
+
+                    <div class="roles-list">
+                        <h3>الأدوار</h3>
+                        <div id="rolesContainer" class="roles-container">
+                            <!-- سيتم تحميل الأدوار هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Permissions Details Section -->
+        <div class="filter-section">
+            <div class="filter-card">
+                <div class="section-header">
+                    <h2>تفاصيل الصلاحيات</h2>
+                    <div class="section-actions">
+                        <button id="savePermissionsBtn" class="btn-primary">
+                            <i data-lucide="save"></i>
+                            حفظ الصلاحيات
+                        </button>
+                    </div>
+                </div>
+
+                <div id="permissionsContainer" class="permissions-container">
+                    <!-- سيتم تحميل تفاصيل الصلاحيات هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مستخدم جديد</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="userName"></label>
+                    <input type="text" id="userName" name="name" required placeholder="اسم المستخدم">
+                </div>
+                <div class="form-group">
+                    <label for="userEmail"> </label>
+                    <input type="email" id="userEmail" name="email" required placeholder="البريد الإلكتروني">
+                </div>
+                <div class="form-group">
+                    <label for="userRole"></label>
+                    <select id="userRole" name="role" required>
+                        <option value="">اختر الدور</option>
+                        <option value="مدير">مدير</option>
+                        <option value="محرر">محرر</option>
+                        <option value="مراقب">مراقب</option>
+                        <option value="مستخدم">مستخدم</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary close-modal">إلغاء</button>
+                    <button type="submit" class="btn-primary">إضافة المستخدم</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Role Modal -->
+    <div id="addRoleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة دور جديد</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="addRoleForm">
+                <div class="form-group">
+                    <label for="roleName"> </label>
+                    <input type="text" id="roleName" name="name" required placeholder="اسم الدور">
+                </div>
+                <div class="form-group">
+                    <label for="roleDescription"> </label>
+                    <textarea id="roleDescription" name="description" rows="3" placeholder="وصف الدور"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary close-modal">إلغاء</button>
+                    <button type="submit" class="btn-primary">إضافة الدور</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <!-- Window Controls -->
+    <div class="window-controls">
+        <button id="maximizeBtn" class="window-btn maximize-btn" title="تكبير">
+            <i data-lucide="maximize"></i>
+        </button>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/permissions.js"></script>
+    <script src="js/window-controls.js"></script>
+</body>
+</html>
